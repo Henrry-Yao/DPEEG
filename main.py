@@ -63,7 +63,8 @@ class PLModel(pl.LightningModule):
         self.diffusion = DiffusionModel(
             img_feat_dim=self.z_dim,
             eeg_feat_dim=self.z_dim,
-            timesteps=1000
+            timesteps=1000,
+            **self.config.get('diffusion', {})
         )
         self.diffusion_criterion = torch.nn.MSELoss()
 
@@ -93,7 +94,16 @@ class PLModel(pl.LightningModule):
         eeg_loss, img_loss, logits_per_image = self.criterion(eeg_z, img_z, logit_scale)
         total_loss = (eeg_loss.mean() + img_loss.mean()) / 2
 
-        if self.config['data']['uncertainty_aware']:
+        update_uncertainty = (
+            self.config['data']['uncertainty_aware']
+            and self.training
+            and (
+                not self.config.get('generative_encoding', False)
+                or self.config.get('joint_training', False)
+                or self.current_epoch < self.config['train'].get('warmup_epochs', 30)
+            )
+        )
+        if update_uncertainty:
             diagonal_elements = torch.diagonal(logits_per_image).cpu().detach().numpy()
             gamma = self.gamma
 
@@ -139,11 +149,18 @@ class PLModel(pl.LightningModule):
     
     def training_step(self, batch, batch_idx):
         batch_size = batch['idx'].shape[0]
-
-        eeg_z, img_z, base_loss = self(batch, sample_posterior=True)
-
         warmup_epochs = self.config['train'].get('warmup_epochs', 30)
         current_epoch = self.current_epoch
+        decoupled_diffusion = (
+            self.config.get('generative_encoding', False)
+            and not self.config.get('joint_training', False)
+            and current_epoch >= warmup_epochs
+        )
+        if decoupled_diffusion:
+            with torch.no_grad():
+                eeg_z, img_z, base_loss = self(batch, sample_posterior=True)
+        else:
+            eeg_z, img_z, base_loss = self(batch, sample_posterior=True)
 
         if self.config.get('generative_encoding', False):
             if current_epoch < warmup_epochs:
@@ -160,9 +177,7 @@ class PLModel(pl.LightningModule):
                         prog_bar=True, batch_size=batch_size)
             else:
                 # 阶段二：detach阻断梯度，只训练扩散模型（分离训练）
-                eeg_z_d = eeg_z.detach()
-                img_z_d = img_z.detach()
-                noise_pred, noise = self.diffusion(img_z_d, eeg_z_d)
+                noise_pred, noise = self.diffusion(img_z, eeg_z)
                 diffusion_loss = self.diffusion_criterion(noise_pred, noise)
                 total_loss = diffusion_loss
                 self.log('diffusion_loss', diffusion_loss, on_step=True,
@@ -353,6 +368,21 @@ class PLModel(pl.LightningModule):
         if not self.config.get('generative_encoding', False):
             return
         warmup_epochs = self.config['train'].get('warmup_epochs', 30)
+        if self.current_epoch < warmup_epochs:
+            self.brain.requires_grad_(True)
+            self.brain.train()
+            self.diffusion.requires_grad_(False)
+            self.diffusion.eval()
+        elif self.config.get('joint_training', False):
+            self.brain.requires_grad_(True)
+            self.brain.train()
+            self.diffusion.requires_grad_(True)
+            self.diffusion.train()
+        else:
+            self.brain.requires_grad_(False)
+            self.brain.eval()
+            self.diffusion.requires_grad_(True)
+            self.diffusion.train()
         if self.current_epoch == warmup_epochs:
             print(f"\n[Epoch {self.current_epoch}] 切换到阶段二：开始训练扩散模型")
         elif self.current_epoch == 0:
@@ -433,6 +463,14 @@ def main():
     default=False,
     help="enable joint training: gradients flow to both EEG encoder and diffusion model",
     )
+    parser.add_argument(
+        "--run_tag", default="v2",
+        help="output tag that keeps revised experiments separate from earlier checkpoints",
+    )
+    parser.add_argument(
+        "--resume", action="store_true",
+        help="resume from the last checkpoint in this run's output directory",
+    )
 
     opt = parser.parse_args()
     seed_everything(opt.seed)
@@ -455,7 +493,11 @@ def main():
     print(config)
 
     os.makedirs(config['save_dir'],exist_ok=True)
-    logger = TensorBoardLogger(config['save_dir'], name=config['name'], version=f"{'_'.join(config['data']['subjects'])}_seed{config['seed']}_gen{opt.generative_encoding}")
+    run_version = (
+        f"{'_'.join(config['data']['subjects'])}_seed{config['seed']}"
+        f"_gen{opt.generative_encoding}_joint{opt.joint_training}_{opt.run_tag}"
+    )
+    logger = TensorBoardLogger(config['save_dir'], name=config['name'], version=run_version)
     os.makedirs(logger.log_dir,exist_ok=True)
     shutil.copy(opt.config, os.path.join(logger.log_dir,opt.config.rsplit('/',1)[-1]))
 
@@ -483,10 +525,14 @@ def main():
             mode='min' 
         )
 
+    callbacks = [checkpoint_callback]
+    if not opt.generative_encoding:
+        callbacks.insert(0, early_stop_callback)
+
     trainer = Trainer(
     log_every_n_steps=10,
     strategy=DDPStrategy(find_unused_parameters=True),  # ← True
-    callbacks=[early_stop_callback, checkpoint_callback],
+    callbacks=callbacks,
     max_epochs=opt.epoch,
     devices=[device],
     accelerator='cuda',
@@ -494,7 +540,7 @@ def main():
     )
     print(trainer.logger.log_dir)
 
-    ckpt_path = 'last' #None
+    ckpt_path = 'last' if opt.resume else None
     trainer.fit(pl_model, train_dataloaders=train_loader, val_dataloaders=val_loader,ckpt_path=ckpt_path)
 
     if config['exp_setting'] == 'inter-subject':

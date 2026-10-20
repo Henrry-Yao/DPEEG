@@ -75,7 +75,7 @@ class DiffusionPriorImgEEG(nn.Module):
 
         self.output_layer = nn.Linear(hidden_dim[0], embed_dim)
 
-    def forward(self, x, t, c=None):
+    def forward(self, x, t, c=None, cond_mask=None):
         """
         x: (B, embed_dim) 加噪后的eeg特征
         t: (B,) 时间步
@@ -91,6 +91,8 @@ class DiffusionPriorImgEEG(nn.Module):
             hidden_activations.append(x)
             t_emb = self.encode_time_embedding[i](t_proj)
             c_emb = self.encode_cond_embedding[i](c) if c is not None else 0
+            if cond_mask is not None:
+                c_emb = c_emb * cond_mask
             x = x + t_emb + c_emb
             x = self.encode_layers[i](x)
 
@@ -98,6 +100,8 @@ class DiffusionPriorImgEEG(nn.Module):
         for i in range(self.num_layers - 1):
             t_emb = self.decode_time_embedding[i](t_proj)
             c_emb = self.decode_cond_embedding[i](c) if c is not None else 0
+            if cond_mask is not None:
+                c_emb = c_emb * cond_mask
             x = x + t_emb + c_emb
             x = self.decode_layers[i](x)
             x = x + hidden_activations[-1 - i]  # 跳跃连接
@@ -111,10 +115,16 @@ class DiffusionModel(nn.Module):
     training: forward(img_z, eeg_z) → (noise_pred, noise)
     inference: forward(img_z) → generated_eeg_z
     """
-    def __init__(self, img_feat_dim=1024, eeg_feat_dim=1024, timesteps=1000):
+    def __init__(self, img_feat_dim=1024, eeg_feat_dim=1024, timesteps=1000,
+                 cond_drop_prob=0.1, guidance_scale=5.0, num_inference_steps=100):
         super().__init__()
         self.eeg_feat_dim = eeg_feat_dim
         self.timesteps = timesteps
+        if not 0 <= cond_drop_prob < 1:
+            raise ValueError('cond_drop_prob must be in [0, 1)')
+        self.cond_drop_prob = cond_drop_prob
+        self.guidance_scale = guidance_scale
+        self.num_inference_steps = num_inference_steps
 
         self.prior = DiffusionPriorImgEEG(
             embed_dim=eeg_feat_dim,
@@ -140,11 +150,14 @@ class DiffusionModel(nn.Module):
 
             # 用scheduler加噪
             noisy_eeg = self.scheduler.add_noise(eeg_feat, noise, t)
-            noise_pred = self.prior(noisy_eeg, t, img_feat)
+            cond_mask = None
+            if self.training and self.cond_drop_prob:
+                cond_mask = (torch.rand(B, 1, device=eeg_feat.device) >= self.cond_drop_prob).to(eeg_feat.dtype)
+            noise_pred = self.prior(noisy_eeg, t, img_feat, cond_mask=cond_mask)
             return noise_pred, noise
         else:
             # 推理模式：CFG去噪生成
-            return self._generate(img_feat)
+            return self._generate(img_feat, self.num_inference_steps, self.guidance_scale)
 
     def _generate(self, img_feat, num_inference_steps=100, guidance_scale=5.0):
         B = img_feat.shape[0]
@@ -163,15 +176,7 @@ class DiffusionModel(nn.Module):
                 noise_pred_cond - noise_pred_uncond
             )
 
-            # 逐样本step（scheduler不支持批量不同t）
-            x_out = []
-            for idx in range(B):
-                step_out = self.scheduler.step(
-                    noise_pred[idx:idx+1],
-                    t_batch[idx].item(),
-                    x[idx:idx+1]
-                )
-                x_out.append(step_out.prev_sample)
-            x = torch.cat(x_out, dim=0)
+            # The scheduler uses one timestep for the whole batch.
+            x = self.scheduler.step(noise_pred, int(t), x).prev_sample
 
         return F.normalize(x, dim=-1)

@@ -70,14 +70,14 @@ pip install -r requirements.txt
 
 ## Data Preparation
 
-1. Download **THINGS-Image** ([OSF](https://osf.io/jum2f/files/osfstorage)), **THINGS-EEG** ([OSF](https://osf.io/anp5v/files/osfstorage)) and **THINGS-MEG** ([OpenNeuro](https://openneuro.org/datasets/ds004212/versions/2.0.1)), and place them under a `data/` directory (create or symlink it — it is not tracked by git). We also provide processed THINGS-EEG/MEG data on [BaiduNetdisk](https://pan.baidu.com/s/1ZZWBrrp2Ly2ZOBHKT0fmTA?pwd=9j22), [HuggingFace things-meg](https://huggingface.co/datasets/Haitao999/things-eeg-meg) and [HuggingFace things-eeg](https://huggingface.co/datasets/Haitao999/things-eeg). If you download the processed data, you can skip steps 2–3.
+1. Download **THINGS-Image** ([OSF](https://osf.io/jum2f/files/osfstorage)), **THINGS-EEG** ([OSF](https://osf.io/anp5v/files/osfstorage)) and **THINGS-MEG** ([OpenNeuro](https://openneuro.org/datasets/ds004212/versions/2.0.1)). On this workspace, EEG data is at `../data/things-eeg` relative to the repository root, as configured in `configs/eeg/*.yaml`. For another layout, change `data.data_dir` in the config. We also provide processed THINGS-EEG/MEG data on [BaiduNetdisk](https://pan.baidu.com/s/1ZZWBrrp2Ly2ZOBHKT0fmTA?pwd=9j22), [HuggingFace things-meg](https://huggingface.co/datasets/Haitao999/things-eeg-meg) and [HuggingFace things-eeg](https://huggingface.co/datasets/Haitao999/things-eeg). If you download the processed data, you can skip steps 2–3.
 
    Recommended: `things.zip`, `things-eeg.zip` and `things-meg.zip` are necessary; the other files are optional.
 
-2. Convert the raw data to `.pt` format for all subjects:
+2. Convert the raw data to `.pt` format for all subjects if processed files are unavailable. The current `scripts/bash_preprocess.sh` runs MEG only; for EEG, run `python preprocess/process_eeg_whiten.py --subject N` for each subject from 1 to 10 after setting its input and output paths for your data layout.
 
    ```bash
-   bash scripts/bash_preprocess.sh
+   bash scripts/bash_preprocess.sh  # MEG only
    ```
 
 3. Resize the downloaded images:
@@ -87,10 +87,10 @@ pip install -r requirements.txt
    python preprocess/process_resize.py --type meg
    ```
 
-The resulting directory tree:
+The data directory tree (shown relative to the parent of this repository in this workspace):
 
 ```
-data
+../data
 ├── things-eeg
 │   ├── Image_set
 │   ├── Image_set_Resize
@@ -144,7 +144,9 @@ python main.py \
   --generative_encoding
 ```
 
-Stage 1 (epochs 0–30) trains only the EEG encoder; Stage 2 (epochs 31–230) freezes the encoder and trains only the diffusion model. At test time the model reports top-1/top-5, mAP, and the generated↔real EEG cosine-similarity metrics (`gen_eeg_cosine_sim`, off-diagonal similarity).
+Stage 1 (zero-indexed epochs 0–29) trains only the EEG encoder; Stage 2 (epochs 30–229) freezes the encoder and trains only the diffusion model. At test time the model reports top-1/top-5, mAP, and the generated↔real EEG cosine-similarity metrics (`gen_eeg_cosine_sim`, off-diagonal similarity).
+
+The revised diffusion training drops image conditions on a configurable fraction of samples so the unconditional branch used by classifier-free guidance is trained. Its settings are in `configs/eeg/ubp.yaml`. Revised runs use a `_v2` output tag and a new `exp/feature_cache/v2` image-feature cache; existing checkpoints and old cached image features are left in place. Pass `--resume` to continue a matching `_v2` run from its last checkpoint, or `--run_tag NAME` to create a separate experiment. A generative run always uses the full requested epoch count unless interrupted.
 
 ### 3. Joint training (ablation, Sec. 4.7.1)
 

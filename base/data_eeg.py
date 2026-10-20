@@ -7,6 +7,10 @@ import open_clip
 import gc
 from tqdm import tqdm
 import itertools
+import copy
+import hashlib
+import json
+from omegaconf import OmegaConf
 
 from torch.utils.data import DataLoader, random_split
 from torchvision import transforms
@@ -76,15 +80,28 @@ class EEGDataset(Dataset):
         self.per_trials = 4 if self.mode=='train' else 80
 
         self.data_paths = [os.path.join(self.data_dir,subject,f'{mode}.pt') for subject in self.subjects]
+        missing_paths = [path for path in self.data_paths if not os.path.isfile(path)]
+        if missing_paths:
+            raise FileNotFoundError(
+                f"Missing {mode} EEG data: {missing_paths}. Check data.data_dir in the config."
+            )
         self.loaded_data= [self.load_data(data_path) for data_path in self.data_paths]
         
         self.trial_subject = self.loaded_data[0]['eeg'].shape[0]
         self.trial_all_subjects = self.trial_subject*len(self.subjects)
 
-        data_dir = os.path.join(self.data_dir,'../Image_feature',f"{config['data']['blur_type']['target'].rsplit('.',1)[-1]}")
+        cache_root = config['data'].get('feature_cache_dir', os.path.join(self.data_dir, '../Image_feature'))
+        data_dir = os.path.join(cache_root, config['data']['blur_type']['target'].rsplit('.',1)[-1])
         os.makedirs(data_dir,exist_ok=True)
 
-        features_filename = os.path.join(data_dir,f"{self.name}_{mode}.pt")
+        cache_settings = {
+            'vision_backbone': self.model_type,
+            'blur_type': OmegaConf.to_container(config['data']['blur_type'], resolve=True),
+            'uncertainty_aware': bool(config['data']['uncertainty_aware']),
+            'blur_shift': int(config['c']),
+        }
+        cache_key = hashlib.sha256(json.dumps(cache_settings, sort_keys=True).encode()).hexdigest()[:12]
+        features_filename = os.path.join(data_dir, f"{self.name}_{mode}_{cache_key}.pt")
 
         pretrain_map= {
                 'RN50':{'pretrained':'openai','resize':(224,224)}, #1024 
@@ -100,9 +117,10 @@ class EEGDataset(Dataset):
         self.c = config['c']
         if self.config['data']['uncertainty_aware']:
             self.blur_transform = {}
+            base_kernel_size = int(config['data']['blur_type']['params']['blur_kernel_size'])
             for shift,tag in zip([-self.c,0,self.c],['low','medium','high']):
-                blur_param = config['data']['blur_type']
-                blur_param['params']['blur_kernel_size'] = blur_param['params']['blur_kernel_size']+shift
+                blur_param = copy.deepcopy(config['data']['blur_type'])
+                blur_param['params']['blur_kernel_size'] = base_kernel_size + shift
                 self.blur_transform[tag] = instantiate_from_config(blur_param)
         else:
             self.blur_transform = instantiate_from_config(config['data']['blur_type'])
@@ -265,4 +283,4 @@ class EEGDataset(Dataset):
     
     def __len__(self):
         return self.trial_all_subjects
-    
+
