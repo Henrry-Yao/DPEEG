@@ -1,0 +1,20 @@
+[
+  {
+    "seed": 20261124,
+    "best_val_rmse": 0.6644809246063232,
+    "epochs": 18,
+    "best_checkpoint": "/home/henrry/UBP/Uncertainty-aware-Blur-Prior-main/expresult/M1/spatial_aux/sub-08/diffusion_seed20261124_best.pt"
+  },
+  {
+    "seed": 20261125,
+    "best_val_rmse": 0.6982846260070801,
+    "epochs": 20,
+    "best_checkpoint": "/home/henrry/UBP/Uncertainty-aware-Blur-Prior-main/expresult/M1/spatial_aux/sub-08/diffusion_seed20261125_best.pt"
+  },
+  {
+    "seed": 20261126,
+    "best_val_rmse": 0.6802757978439331,
+    "epochs": 16,
+    "best_checkpoint": "/home/henrry/UBP/Uncertainty-aware-Blur-Prior-main/expresult/M1/spatial_aux/sub-08/diffusion_seed20261126_best.pt"
+  }
+]

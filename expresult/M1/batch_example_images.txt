@@ -1,0 +1,2 @@
+/home/henrry/UBP/data/things-eeg/Image_set_Resize/train_images/00001_aardvark/aardvark_05s.jpg
+/home/henrry/UBP/data/things-eeg/Image_set_Resize/train_images/00031_applesauce/applesauce_05s.jpg

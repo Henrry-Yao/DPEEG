@@ -1,0 +1,146 @@
+[
+  {
+    "epoch": 1,
+    "train_x0_mse": 0.9001777466836867,
+    "elapsed_seconds": 2.7
+  },
+  {
+    "epoch": 2,
+    "train_x0_mse": 0.6537828543683984,
+    "elapsed_seconds": 5.4,
+    "val_rmse": 0.7937317490577698,
+    "val_mse": 0.635242223739624,
+    "val_pearson": 0.08221791684627533,
+    "val_psd_log10_mae_2_30": 1.3964442014694214,
+    "val_spatial_cov_cosine": 0.1878102421760559,
+    "val_r2_vs_train_mean": -1.2710124254226685,
+    "val_sample_std": 0.9240289330482483,
+    "val_repeat_variance": 0.630486786365509
+  },
+  {
+    "epoch": 3,
+    "train_x0_mse": 0.5842577435158112,
+    "elapsed_seconds": 9.8
+  },
+  {
+    "epoch": 4,
+    "train_x0_mse": 0.547857390327768,
+    "elapsed_seconds": 12.5,
+    "val_rmse": 0.6802757978439331,
+    "val_mse": 0.4676439166069031,
+    "val_pearson": 0.09034216403961182,
+    "val_psd_log10_mae_2_30": 1.332188606262207,
+    "val_spatial_cov_cosine": 0.2256772518157959,
+    "val_r2_vs_train_mean": -0.6577067375183105,
+    "val_sample_std": 0.6766778230667114,
+    "val_repeat_variance": 0.34508344531059265
+  },
+  {
+    "epoch": 5,
+    "train_x0_mse": 0.5275382340609373,
+    "elapsed_seconds": 16.8
+  },
+  {
+    "epoch": 6,
+    "train_x0_mse": 0.5122844537535867,
+    "elapsed_seconds": 19.5,
+    "val_rmse": 0.7403843402862549,
+    "val_mse": 0.552139937877655,
+    "val_pearson": 0.07694710046052933,
+    "val_psd_log10_mae_2_30": 1.200447678565979,
+    "val_spatial_cov_cosine": 0.22385582327842712,
+    "val_r2_vs_train_mean": -0.9752731323242188,
+    "val_sample_std": 0.8507090210914612,
+    "val_repeat_variance": 0.5855659246444702
+  },
+  {
+    "epoch": 7,
+    "train_x0_mse": 0.4839030661425748,
+    "elapsed_seconds": 23.8
+  },
+  {
+    "epoch": 8,
+    "train_x0_mse": 0.4808970244376214,
+    "elapsed_seconds": 26.5,
+    "val_rmse": 0.7565900087356567,
+    "val_mse": 0.5763200521469116,
+    "val_pearson": 0.0708034560084343,
+    "val_psd_log10_mae_2_30": 1.0520601272583008,
+    "val_spatial_cov_cosine": 0.23123809695243835,
+    "val_r2_vs_train_mean": -1.0728588104248047,
+    "val_sample_std": 0.8780981302261353,
+    "val_repeat_variance": 0.6179224848747253
+  },
+  {
+    "epoch": 9,
+    "train_x0_mse": 0.470273420050904,
+    "elapsed_seconds": 30.7
+  },
+  {
+    "epoch": 10,
+    "train_x0_mse": 0.4627333470098265,
+    "elapsed_seconds": 33.4,
+    "val_rmse": 0.7552023530006409,
+    "val_mse": 0.5747739672660828,
+    "val_pearson": 0.06980679929256439,
+    "val_psd_log10_mae_2_30": 1.002785086631775,
+    "val_spatial_cov_cosine": 0.23214486241340637,
+    "val_r2_vs_train_mean": -1.0571156740188599,
+    "val_sample_std": 0.8442575931549072,
+    "val_repeat_variance": 0.5582304000854492
+  },
+  {
+    "epoch": 11,
+    "train_x0_mse": 0.4606367873621511,
+    "elapsed_seconds": 37.8
+  },
+  {
+    "epoch": 12,
+    "train_x0_mse": 0.4494116941651145,
+    "elapsed_seconds": 40.5,
+    "val_rmse": 0.7457469701766968,
+    "val_mse": 0.559872031211853,
+    "val_pearson": 0.07376961410045624,
+    "val_psd_log10_mae_2_30": 0.9460339546203613,
+    "val_spatial_cov_cosine": 0.24803970754146576,
+    "val_r2_vs_train_mean": -1.0031932592391968,
+    "val_sample_std": 0.8101944923400879,
+    "val_repeat_variance": 0.4991791546344757
+  },
+  {
+    "epoch": 13,
+    "train_x0_mse": 0.4423011125444056,
+    "elapsed_seconds": 44.8
+  },
+  {
+    "epoch": 14,
+    "train_x0_mse": 0.4385539771436335,
+    "elapsed_seconds": 47.5,
+    "val_rmse": 0.7599684596061707,
+    "val_mse": 0.581662654876709,
+    "val_pearson": 0.06932197511196136,
+    "val_psd_log10_mae_2_30": 0.905362606048584,
+    "val_spatial_cov_cosine": 0.2413567155599594,
+    "val_r2_vs_train_mean": -1.0815675258636475,
+    "val_sample_std": 0.8822395205497742,
+    "val_repeat_variance": 0.6161267161369324
+  },
+  {
+    "epoch": 15,
+    "train_x0_mse": 0.42397911371765556,
+    "elapsed_seconds": 51.8
+  },
+  {
+    "epoch": 16,
+    "train_x0_mse": 0.43541292698828726,
+    "elapsed_seconds": 54.5,
+    "val_rmse": 0.7730761170387268,
+    "val_mse": 0.6026664972305298,
+    "val_pearson": 0.0696997344493866,
+    "val_psd_log10_mae_2_30": 0.9075906872749329,
+    "val_spatial_cov_cosine": 0.23665675520896912,
+    "val_r2_vs_train_mean": -1.160684585571289,
+    "val_sample_std": 0.9423235058784485,
+    "val_repeat_variance": 0.7183493971824646
+  }
+]

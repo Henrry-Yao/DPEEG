@@ -1,0 +1,20 @@
+[
+  {
+    "seed": 20261124,
+    "best_val_rmse": 0.6878279447555542,
+    "epochs": 24,
+    "best_checkpoint": "/home/henrry/UBP/Uncertainty-aware-Blur-Prior-main/expresult/M1/sub-08/diffusion_seed20261124_best.pt"
+  },
+  {
+    "seed": 20261125,
+    "best_val_rmse": 0.7191363573074341,
+    "epochs": 24,
+    "best_checkpoint": "/home/henrry/UBP/Uncertainty-aware-Blur-Prior-main/expresult/M1/sub-08/diffusion_seed20261125_best.pt"
+  },
+  {
+    "seed": 20261126,
+    "best_val_rmse": 0.6937945485115051,
+    "epochs": 24,
+    "best_checkpoint": "/home/henrry/UBP/Uncertainty-aware-Blur-Prior-main/expresult/M1/sub-08/diffusion_seed20261126_best.pt"
+  }
+]

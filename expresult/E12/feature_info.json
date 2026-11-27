@@ -1,0 +1,43 @@
+{
+  "scope": "E04 Train+Val only",
+  "train_stimuli": 11578,
+  "val_stimuli": 2481,
+  "seed": 20261124,
+  "image_root": "/home/henrry/UBP/data/things-eeg/Image_set_Resize",
+  "image_preprocess": "224x224 existing resized RGB; optional FoveaBlur(224,224,51,exp,system_g=3); CLIP Normalize",
+  "models": {
+    "RN50_original": {
+      "architecture": "RN50",
+      "pretrained": "openai",
+      "dimension": 1024,
+      "file": "expresult/E12/features_RN50_original.pt",
+      "sha256": "6d87628ff2208ee36668cae5b2b4ec215d924cc5268e38aa8a954fa0e4387373",
+      "bytes": 28794279
+    },
+    "RN50_blur": {
+      "architecture": "RN50",
+      "pretrained": "openai",
+      "dimension": 1024,
+      "file": "expresult/E12/features_RN50_blur.pt",
+      "sha256": "273551dc015b2da4d6137ef31b53a366d12f39b3544e7b3ef018ddca600a036d",
+      "bytes": 28794195
+    },
+    "ViT-B-32_original": {
+      "architecture": "ViT-B-32",
+      "pretrained": "laion2b_s34b_b79k",
+      "dimension": 512,
+      "file": "expresult/E12/features_ViT-B-32_original.pt",
+      "sha256": "65321275cc06b3b44f5bbfe325ce77dd54c12460996ec1c67c4d338fce8452b0",
+      "bytes": 14397883
+    },
+    "ViT-B-32_blur": {
+      "architecture": "ViT-B-32",
+      "pretrained": "laion2b_s34b_b79k",
+      "dimension": 512,
+      "file": "expresult/E12/features_ViT-B-32_blur.pt",
+      "sha256": "90271ddab81429fec3a2656bb3aa433883f773281b4b8c230ab288c7317238c5",
+      "bytes": 14397863
+    }
+  },
+  "seconds": 222.75178447600047
+}

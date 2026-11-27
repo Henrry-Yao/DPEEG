@@ -1,0 +1,56 @@
+version: DPEEG-V4.0-M1
+subject: sub-08
+representation: legacy_whitened_exploratory
+eeg: [63, 250]
+latent: [64, 63]
+data_path: ../data/things-eeg/Preprocessed_data_250Hz_whiten/{subject}/train.pt
+image_root: ../data/things-eeg/Image_set_Resize
+split_manifest: expresult/E04/split_manifest.csv
+vision_features: expresult/E12/features_RN50_blur.pt
+vision_backbone: RN50
+vision_pretrained: openai
+vision_preprocess: FoveaBlur_224_k51_exp_g3_CLIP_normalize
+output_dir: expresult/M1
+ae:
+  candidate: linear_z1
+  reuse_checkpoint: expresult/E08/run_legacy_20261124/checkpoints/Linear-Z1_best.pt
+  train_epochs: 16
+  batch_size: 128
+  learning_rate: 0.001
+  patience: 5
+diffusion:
+  target: residual_x0
+  steps: 64
+  sample_steps: 32
+  terminal_alpha_min: 0.001
+  clip_x0: null
+  width: 128
+  epochs: 24
+  batch_size: 128
+  gradient_accumulation: 1
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  patience: 6
+  validation_every: 2
+  validation_stimuli: 64
+  validation_draws: 4
+  seeds: [20261124, 20261125, 20261126]
+  ridge_alpha: 10.0
+evaluation:
+  fixed_val_indices: [0, 35, 70, 105, 140, 175, 210, 245]
+  draws_per_image: 8
+  batch_images: 16
+  early_samples: 50
+  psd_band_hz: [2, 30]
+  g0:
+    waveform_abs_q99_max_train_ratio: 3.0
+    waveform_variance_ratio_min: 0.1
+    waveform_variance_ratio_max: 10.0
+    psd_log10_mae_max: 2.0
+    spatial_cov_cosine_min: 0.5
+    generated_repeat_variance_min: 0.01
+  g1:
+    correct_minus_shuffle_rmse_min: 0.0
+    correct_minus_unconditional_rmse_min: 0.0
+    correct_minus_train_mean_rmse_min: 0.0
+    correct_minus_ridge_rmse_min: 0.0

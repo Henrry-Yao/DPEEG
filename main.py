@@ -552,4 +552,10 @@ def main():
         json.dump(test_results, f, indent=4)
 
 if __name__=="__main__":
-    main()
+    # Preserve the V3.3 CLI when --mode is absent.
+    import sys
+    if '--mode' in sys.argv:
+        from eeg_pipeline.v4_system import main as v4_main
+        v4_main()
+    else:
+        main()

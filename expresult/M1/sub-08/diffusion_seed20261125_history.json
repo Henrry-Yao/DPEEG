@@ -1,0 +1,218 @@
+[
+  {
+    "epoch": 1,
+    "train_x0_mse": 0.7905982359425052,
+    "elapsed_seconds": 1.7
+  },
+  {
+    "epoch": 2,
+    "train_x0_mse": 0.5814048903329032,
+    "elapsed_seconds": 3.3,
+    "val_rmse": 0.7958546876907349,
+    "val_mse": 0.6381184458732605,
+    "val_pearson": 0.08266405761241913,
+    "val_psd_log10_mae_2_30": 1.4694724082946777,
+    "val_spatial_cov_cosine": 0.18090610206127167,
+    "val_r2_vs_train_mean": -1.286903738975525,
+    "val_sample_std": 0.936945378780365,
+    "val_repeat_variance": 0.6566348075866699
+  },
+  {
+    "epoch": 3,
+    "train_x0_mse": 0.5146946281522184,
+    "elapsed_seconds": 1.7
+  },
+  {
+    "epoch": 4,
+    "train_x0_mse": 0.48487327976541206,
+    "elapsed_seconds": 3.5,
+    "val_rmse": 0.7420482635498047,
+    "val_mse": 0.5563846230506897,
+    "val_pearson": 0.08930991590023041,
+    "val_psd_log10_mae_2_30": 1.370887041091919,
+    "val_spatial_cov_cosine": 0.21359285712242126,
+    "val_r2_vs_train_mean": -0.9802683591842651,
+    "val_sample_std": 0.8384076356887817,
+    "val_repeat_variance": 0.5021752119064331
+  },
+  {
+    "epoch": 5,
+    "train_x0_mse": 0.4556889357147636,
+    "elapsed_seconds": 6.8
+  },
+  {
+    "epoch": 6,
+    "train_x0_mse": 0.43749357416079593,
+    "elapsed_seconds": 8.5,
+    "val_rmse": 0.72137051820755,
+    "val_mse": 0.5235803723335266,
+    "val_pearson": 0.07638947665691376,
+    "val_psd_log10_mae_2_30": 1.1727359294891357,
+    "val_spatial_cov_cosine": 0.2289421111345291,
+    "val_r2_vs_train_mean": -0.8719692230224609,
+    "val_sample_std": 0.7923938035964966,
+    "val_repeat_variance": 0.4883335828781128
+  },
+  {
+    "epoch": 7,
+    "train_x0_mse": 0.4264719505886455,
+    "elapsed_seconds": 11.8
+  },
+  {
+    "epoch": 8,
+    "train_x0_mse": 0.41934746765828396,
+    "elapsed_seconds": 13.6,
+    "val_rmse": 0.757655143737793,
+    "val_mse": 0.5777681469917297,
+    "val_pearson": 0.06730221211910248,
+    "val_psd_log10_mae_2_30": 1.0328558683395386,
+    "val_spatial_cov_cosine": 0.23229093849658966,
+    "val_r2_vs_train_mean": -1.0718919038772583,
+    "val_sample_std": 0.8566243052482605,
+    "val_repeat_variance": 0.5772091150283813
+  },
+  {
+    "epoch": 9,
+    "train_x0_mse": 0.412952422440707,
+    "elapsed_seconds": 16.9
+  },
+  {
+    "epoch": 10,
+    "train_x0_mse": 0.398157068333783,
+    "elapsed_seconds": 18.6,
+    "val_rmse": 0.7291556596755981,
+    "val_mse": 0.5357905030250549,
+    "val_pearson": 0.0716126412153244,
+    "val_psd_log10_mae_2_30": 0.9286609292030334,
+    "val_spatial_cov_cosine": 0.2477959841489792,
+    "val_r2_vs_train_mean": -0.9101911783218384,
+    "val_sample_std": 0.8190262317657471,
+    "val_repeat_variance": 0.5346858501434326
+  },
+  {
+    "epoch": 11,
+    "train_x0_mse": 0.39170171729810943,
+    "elapsed_seconds": 21.9
+  },
+  {
+    "epoch": 12,
+    "train_x0_mse": 0.3853251324905144,
+    "elapsed_seconds": 23.6,
+    "val_rmse": 0.7191363573074341,
+    "val_mse": 0.5212441682815552,
+    "val_pearson": 0.07351331412792206,
+    "val_psd_log10_mae_2_30": 0.8878272771835327,
+    "val_spatial_cov_cosine": 0.25772005319595337,
+    "val_r2_vs_train_mean": -0.85727858543396,
+    "val_sample_std": 0.7966824173927307,
+    "val_repeat_variance": 0.5097994804382324
+  },
+  {
+    "epoch": 13,
+    "train_x0_mse": 0.3882987793985304,
+    "elapsed_seconds": 28.0
+  },
+  {
+    "epoch": 14,
+    "train_x0_mse": 0.38083334021515897,
+    "elapsed_seconds": 30.3,
+    "val_rmse": 0.7250760793685913,
+    "val_mse": 0.5291329622268677,
+    "val_pearson": 0.07317981123924255,
+    "val_psd_log10_mae_2_30": 0.8862815499305725,
+    "val_spatial_cov_cosine": 0.255873441696167,
+    "val_r2_vs_train_mean": -0.8916971683502197,
+    "val_sample_std": 0.8249592781066895,
+    "val_repeat_variance": 0.5547676086425781
+  },
+  {
+    "epoch": 15,
+    "train_x0_mse": 0.3757012745181283,
+    "elapsed_seconds": 34.0
+  },
+  {
+    "epoch": 16,
+    "train_x0_mse": 0.3718312598846771,
+    "elapsed_seconds": 35.9,
+    "val_rmse": 0.7707824110984802,
+    "val_mse": 0.5973528027534485,
+    "val_pearson": 0.0665527954697609,
+    "val_psd_log10_mae_2_30": 0.8555082678794861,
+    "val_spatial_cov_cosine": 0.252042293548584,
+    "val_r2_vs_train_mean": -1.144982099533081,
+    "val_sample_std": 0.9800472855567932,
+    "val_repeat_variance": 0.8344683647155762
+  },
+  {
+    "epoch": 17,
+    "train_x0_mse": 0.3750055248920734,
+    "elapsed_seconds": 39.4
+  },
+  {
+    "epoch": 18,
+    "train_x0_mse": 0.37608203291893005,
+    "elapsed_seconds": 41.3,
+    "val_rmse": 0.7247271537780762,
+    "val_mse": 0.5288524031639099,
+    "val_pearson": 0.07710807025432587,
+    "val_psd_log10_mae_2_30": 0.8617532253265381,
+    "val_spatial_cov_cosine": 0.2597272992134094,
+    "val_r2_vs_train_mean": -0.8951526880264282,
+    "val_sample_std": 0.8086069822311401,
+    "val_repeat_variance": 0.5043571591377258
+  },
+  {
+    "epoch": 19,
+    "train_x0_mse": 0.36887064510649376,
+    "elapsed_seconds": 44.8
+  },
+  {
+    "epoch": 20,
+    "train_x0_mse": 0.36449250709879527,
+    "elapsed_seconds": 46.7,
+    "val_rmse": 0.7212384939193726,
+    "val_mse": 0.523411214351654,
+    "val_pearson": 0.07773033529520035,
+    "val_psd_log10_mae_2_30": 0.816463828086853,
+    "val_spatial_cov_cosine": 0.2734883427619934,
+    "val_r2_vs_train_mean": -0.8736116886138916,
+    "val_sample_std": 0.8297023177146912,
+    "val_repeat_variance": 0.5404842495918274
+  },
+  {
+    "epoch": 21,
+    "train_x0_mse": 0.36791983312302895,
+    "elapsed_seconds": 50.4
+  },
+  {
+    "epoch": 22,
+    "train_x0_mse": 0.3624754145250216,
+    "elapsed_seconds": 52.1,
+    "val_rmse": 0.7528394460678101,
+    "val_mse": 0.5720223784446716,
+    "val_pearson": 0.06880883872509003,
+    "val_psd_log10_mae_2_30": 0.8310320973396301,
+    "val_spatial_cov_cosine": 0.2716510593891144,
+    "val_r2_vs_train_mean": -1.037576675415039,
+    "val_sample_std": 0.8427296280860901,
+    "val_repeat_variance": 0.5675451159477234
+  },
+  {
+    "epoch": 23,
+    "train_x0_mse": 0.3597900805237529,
+    "elapsed_seconds": 55.5
+  },
+  {
+    "epoch": 24,
+    "train_x0_mse": 0.3662725601877485,
+    "elapsed_seconds": 57.3,
+    "val_rmse": 0.7741615772247314,
+    "val_mse": 0.6043328642845154,
+    "val_pearson": 0.07276201993227005,
+    "val_psd_log10_mae_2_30": 0.8442168831825256,
+    "val_spatial_cov_cosine": 0.2589268088340759,
+    "val_r2_vs_train_mean": -1.1716430187225342,
+    "val_sample_std": 0.9313321113586426,
+    "val_repeat_variance": 0.6770226955413818
+  }
+]

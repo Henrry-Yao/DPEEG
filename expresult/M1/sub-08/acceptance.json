@@ -1,0 +1,34 @@
+{
+  "model_seed": 20261124,
+  "g0": false,
+  "g0_checks": {
+    "finite": true,
+    "amplitude": true,
+    "variance_low": true,
+    "variance_high": true,
+    "psd": true,
+    "spatial": false,
+    "diversity": true
+  },
+  "g1": false,
+  "g1_checks": {
+    "shuffled": true,
+    "unconditional": false,
+    "train_mean": false,
+    "clip_ridge": false
+  },
+  "generated_signal_stats": {
+    "mean": -0.02748596854507923,
+    "std": 0.7001736164093018,
+    "abs_max": 5.508852958679199,
+    "abs_q99": 2.0462608337402344,
+    "repeat_variance": 0.32424241304397583,
+    "finite": true
+  },
+  "train_reference": {
+    "abs_q99": 3.361328125,
+    "variance": 1.2016505002975464,
+    "repeat_variance": 0.878637433052063
+  },
+  "scope": "fixed E04 Val subset; whitened unitless; exploratory due to upstream MVNN"
+}
