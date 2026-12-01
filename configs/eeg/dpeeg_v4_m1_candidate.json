@@ -1,6 +1,6 @@
 {
-  "name": "DPEEG V4.0 M1 frozen candidate",
-  "status": "exploratory_candidate_not_distribution_validated",
+  "name": "DPEEG V4.0 M1 frozen paper model",
+  "status": "selected_paper_model_exploratory_evaluation",
   "subject": "sub-08",
   "recorded_git_head": "12e139fe9f89a03800249ced45728ed23002f30b",
   "m1_sources_committed_in_recorded_git_head": false,

@@ -1,15 +1,15 @@
 # DPEEG: Diffusion Prior-Based Generative Visual Neural Encoding
 
-## DPEEG V4.0 M1 candidate
+## DPEEG V4.0 M1 paper model
 
-The current image-to-EEG candidate uses a three-stage pipeline: a spatiotemporal EEG VAE, a frozen ViT-L/14 image-to-latent mapper, and image-conditioned latent residual diffusion. Run it through `python main.py --m1-mode`. See the [M1 candidate record](docs/DPEEG_V4_M1_candidate.md) and [checkpoint manifest](configs/eeg/dpeeg_v4_m1_candidate.json) for the exact sub-08 setup, test scope, and limitations. The legacy training commands below remain available.
+The M1 code version is the selected DPEEG V4.0 paper model. It uses a three-stage pipeline: a spatiotemporal EEG VAE, a frozen ViT-L/14 image-to-latent mapper, and image-conditioned latent residual diffusion. Run it through `python main.py --m1-mode`. See the [frozen M1 model record](docs/DPEEG_V4_M1_candidate.md) and [checkpoint manifest](configs/eeg/dpeeg_v4_m1_candidate.json) for the exact sub-08 setup, test scope, and limitations. The legacy training commands below remain available.
 
 ```bash
 python scripts/m1_verify_candidate.py
 python main.py --m1-mode --help
 ```
 
-The checkpoint files, pretrained visual weights, THINGS-EEG2 data, and generated experiment outputs are local artifacts under `expresult/` or the external data directory; they are not included in this source repository. The manifest records their relative paths and SHA256 hashes so a local copy can be verified. The reported official-test results are exploratory because that test set informed architecture decisions.
+The checkpoint files, pretrained visual weights, THINGS-EEG2 data, and generated experiment outputs are local artifacts under `expresult/` or the external data directory; they are not included in this source repository. The manifest records their relative paths and SHA256 hashes so a local copy can be verified. Train-mean is retained as a historical statistical diagnostic and is excluded from the current paper-model comparison. The reported official-test results are exploratory because that test set informed architecture decisions.
 
 Official implementation of **"DPEEG: Diffusion Prior-Based Generative Visual Neural Encoding"**.
 
