@@ -42,8 +42,8 @@ def plot_full_channels(predicted, channel_names, times_seconds, output,
         axes[0, 1].set_title("Generated")
     for axis in axes[-1]:
         axis.set_xlabel("Time (s)")
-    fig.suptitle(title)
-    fig.tight_layout()
+    fig.suptitle(title, y=.995)
+    fig.tight_layout(rect=(0, 0, 1, .97))
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
@@ -80,8 +80,8 @@ def plot_real_first_mean(real,first,generated_mean,channel_names,times_seconds,o
     for axis,label in zip(axes[0],("Real stimulus mean","One generated draw","Generated mean")):
         axis.set_title(label)
     for axis in axes[-1]:axis.set_xlabel("Time (s)")
-    fig.suptitle(title)
-    fig.tight_layout()
+    fig.suptitle(title, y=.995)
+    fig.tight_layout(rect=(0, 0, 1, .97))
     output=Path(output)
     output.parent.mkdir(parents=True,exist_ok=True)
     if output.exists():raise FileExistsError(output)

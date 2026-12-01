@@ -2,6 +2,24 @@
   "name": "DPEEG V4.0 M1 frozen paper model",
   "status": "selected_paper_model_exploratory_evaluation",
   "subject": "sub-08",
+  "architecture": {
+    "eeg_shape": [63, 250],
+    "vae_class": "SpatialTemporalVAERank64",
+    "latent_shape": [4, 16, 63],
+    "visual_encoder": "OpenCLIP ViT-L/14",
+    "visual_token_shape": [257, 768],
+    "mapper_config": {"token_dim": 768, "queries": 32, "layers": 4, "width": 384, "heads": 6},
+    "diffusion_config": {"visual_dim": 768, "width": 32},
+    "diffusion_parameters": 112964,
+    "diffusion_conditioning": "pooled ViT tokens plus frozen Mapper latent"
+  },
+  "training": {
+    "split": "E04 Train 11578 images, Val 2481 images; four EEG trials per image",
+    "representation": "legacy_whitened_exploratory",
+    "vae": {"selected_epoch": 100, "beta": 0.01, "batch": 64, "lr": 0.0001, "seed": 20261127, "selection": "Val deterministic-mu single-trial MSE"},
+    "mapper": {"max_epochs": 100, "selected_epoch": 5, "batch": 64, "lr": 0.0001, "seed": 20261127, "objective": "four-trial mean frozen VAE mu, latent MSE", "selection": "Val latent MSE"},
+    "diffusion": {"max_epochs": 25, "selected_epoch": 25, "batch": 32, "lr": 0.0001, "seeds": [20261129, 20261130, 20261201], "objective": "single-trial frozen VAE mu minus frozen Mapper mu", "selection": "Val fixed-noise epsilon-prediction MSE"}
+  },
   "recorded_git_head": "12e139fe9f89a03800249ced45728ed23002f30b",
   "m1_sources_committed_in_recorded_git_head": false,
   "split_sha256": "0825f897f64bde8f9a06fdc559b3d2183ca3443e1dcf22cc63408e73c3b71026",

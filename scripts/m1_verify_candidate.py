@@ -37,6 +37,29 @@ def verify():
         paths[name] = path
     vae = torch.load(paths["vae"], map_location="cpu", weights_only=False)
     mapper = torch.load(paths["mapper"], map_location="cpu", weights_only=False)
+    architecture = manifest["architecture"]
+    training = manifest["training"]
+    if architecture["eeg_shape"] != [63, 250] or architecture["latent_shape"] != [4, 16, 63]:
+        raise ValueError("frozen EEG or latent shape mismatch")
+    if mapper["model_config"] != architecture["mapper_config"]:
+        raise ValueError("frozen Mapper architecture mismatch")
+    if vae["epoch"] != training["vae"]["selected_epoch"] or not vae["variational"]:
+        raise ValueError("frozen VAE selection mismatch")
+    if mapper["epoch"] != training["mapper"]["selected_epoch"]:
+        raise ValueError("frozen Mapper selection mismatch")
+    vae_run = json.loads((ROOT / "expresult/M1.2/run_20261127_continue_beta01/config.json").read_text())
+    mapper_run = json.loads((ROOT / "expresult/M1.3/run_20261127_vit_mapper_cached/config.json").read_text())
+    diffusion_run = json.loads((ROOT / "expresult/M1.4/run_20261129_three_seeds/config.json").read_text())
+    for field in ("batch", "lr", "seed"):
+        if vae_run[field] != training["vae"][field] or mapper_run[field] != training["mapper"][field]:
+            raise ValueError(f"frozen VAE/Mapper training mismatch: {field}")
+    if vae_run["beta"] != training["vae"]["beta"] or mapper_run["epochs"] != training["mapper"]["max_epochs"]:
+        raise ValueError("frozen VAE/Mapper training schedule mismatch")
+    for field in ("batch", "lr", "seeds"):
+        if diffusion_run[field] != training["diffusion"][field]:
+            raise ValueError(f"frozen diffusion training mismatch: {field}")
+    if diffusion_run["epochs"] != training["diffusion"]["max_epochs"]:
+        raise ValueError("frozen diffusion epoch limit mismatch")
     if vae["split_sha256"] != split or mapper["split_sha256"] != split:
         raise ValueError("upstream split metadata mismatch")
     if mapper["vae_sha256"] != weights["vae"]["sha256"] or mapper["vit_sha256"] != weights["visual"]["sha256"]:
@@ -50,8 +73,10 @@ def verify():
                 raise ValueError(f"diffusion weight provenance mismatch: {seed}, {key}")
         if ck["schedule_config"] != {"steps": 1000, "beta_start": .0001, "beta_end": .02}:
             raise ValueError("diffusion schedule mismatch")
+        if ck["model_config"] != architecture["diffusion_config"] or ck["epoch"] != training["diffusion"]["selected_epoch"]:
+            raise ValueError("frozen diffusion architecture or selection mismatch")
         model = ConditionalResidualDenoiser(**ck["model_config"])
-        if sum(parameter.numel() for parameter in model.parameters()) != 112964:
+        if sum(parameter.numel() for parameter in model.parameters()) != architecture["diffusion_parameters"]:
             raise ValueError("diffusion parameter count mismatch")
         model.load_state_dict(ck["state_dict"], strict=True)
         run = ROOT / f"expresult/M1.6/run_20261129_official_test_80_seed{seed}"
