@@ -20,3 +20,7 @@ __pycache__/
 .claude/
 # generated analysis caches (*.npz) - regenerable, not tracked
 *.npz
+
+# Local experiment runs, checkpoints, generated samples and evaluation output.
+# A small number of historical files under this directory are already tracked.
+/expresult/

@@ -1,0 +1,49 @@
+{
+  "name": "DPEEG V4.0 M1 frozen candidate",
+  "status": "exploratory_candidate_not_distribution_validated",
+  "subject": "sub-08",
+  "recorded_git_head": "12e139fe9f89a03800249ced45728ed23002f30b",
+  "m1_sources_committed_in_recorded_git_head": false,
+  "split_sha256": "0825f897f64bde8f9a06fdc559b3d2183ca3443e1dcf22cc63408e73c3b71026",
+  "vae": {
+    "path": "expresult/M1.2/run_20261127_continue_beta01/checkpoints/V2_best.pt",
+    "sha256": "11e7ec231ea694367b60ec9bef216b92615b4efe70a837c234528663c7206f9f"
+  },
+  "mapper": {
+    "path": "expresult/M1.3/run_20261127_vit_mapper_cached/checkpoints/mapper_best.pt",
+    "sha256": "7531f6f7341464332a723a18cec837ad9361499d8a89adafc5c26431d6adcf43"
+  },
+  "visual": {
+    "path": "expresult/M1.3/pretrained/ViT-L-14.pt",
+    "sha256": "b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836"
+  },
+  "diffusion": {
+    "20261129": {
+      "path": "expresult/M1.4/run_20261129_three_seeds/checkpoints/diffusion_seed20261129_best.pt",
+      "sha256": "01c120ad0f54e49cd818b820bdea7ec1f8c84446f67d5bf26c6b994a62cfa78b"
+    },
+    "20261130": {
+      "path": "expresult/M1.4/run_20261129_three_seeds/checkpoints/diffusion_seed20261130_best.pt",
+      "sha256": "2c432e185332290262957509cf0cf8076085dbe43703476b7199fd21922d968f"
+    },
+    "20261201": {
+      "path": "expresult/M1.4/run_20261129_three_seeds/checkpoints/diffusion_seed20261201_best.pt",
+      "sha256": "1f6da81ba6981b05b450972f2f5656c14800907647764ddef07dc630a8a3a70b"
+    }
+  },
+  "sampler": {
+    "schedule_steps": 1000,
+    "schedule": "linear_beta_0.0001_to_0.02",
+    "algorithm": "DDIM",
+    "sample_steps": 20,
+    "clip_x0": 3.0,
+    "draws_per_image": 80,
+    "noise_seed": 20261129
+  },
+  "official_test_record": "expresult/M1.6/run_20261129_official_test_80_aggregate_complete",
+  "official_test_status": "exploratory_previously_viewed",
+  "official_test_mean_three_seeds": {
+    "single_draw": {"mse": 0.7072930706044037, "pearson": 0.13177602416554388, "cosine": 0.12859374321162856, "sl_local_20": 0.10902606919407846},
+    "mean_80": {"mse": 0.04544871761774023, "pearson": 0.5095588045070568, "cosine": 0.49127640381455423, "sl_local_20": 0.14755085955063504}
+  }
+}

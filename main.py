@@ -552,9 +552,13 @@ def main():
         json.dump(test_results, f, indent=4)
 
 if __name__=="__main__":
-    # Preserve the V3.3 CLI when --mode is absent.
+    # DPEEG V4.0 candidate: the frozen M1.2 -> M1.3 -> M1.4 -> M1.5 route.
+    # Historical --mode and unqualified V3.3 invocations remain available.
     import sys
-    if '--mode' in sys.argv:
+    if '--m1-mode' in sys.argv:
+        from eeg_pipeline.m1_cli import main as m1_main
+        m1_main()
+    elif '--mode' in sys.argv:
         from eeg_pipeline.v4_system import main as v4_main
         v4_main()
     else:
