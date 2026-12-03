@@ -1,0 +1,35 @@
+{
+  "name": "M1.8 sub-09 official Test exploratory evaluation",
+  "subject": "sub-09",
+  "model_selection_on_test": false,
+  "model_architecture": "frozen DPEEG V4.0 M1 three-stage VAE + ViT Mapper + conditional latent residual diffusion",
+  "representation": "legacy_whitened_unitless",
+  "test": {
+    "path": "../data/things-eeg/Preprocessed_data_250Hz_whiten/sub-09/test.pt",
+    "sha256": "3253745fb7665e09644a95601e674ebfc5f98b0f158c8c77465f360bbe160a52",
+    "stimuli": 200,
+    "real_repeats_per_stimulus": 80,
+    "target": "per-stimulus mean of all 80 real trials",
+    "order": "stored test.pt image order",
+    "status": "previously viewed in project; exploratory, not sealed"
+  },
+  "weights": {
+    "vae": {"path": "expresult/M1.7/sub-09/vae/checkpoints/V2_best.pt", "sha256": "dfb586ea90adece39761cdfc4129e084b32390e99ece716076ee7462827816e5"},
+    "mapper": {"path": "expresult/M1.7/sub-09/mapper/checkpoints/mapper_best.pt", "sha256": "31fcec4a6e7dd2dc792439273a10cd895a910926d90ad556c17bd773ff0308e6"},
+    "vit": {"path": "expresult/M1.3/pretrained/ViT-L-14.pt", "sha256": "b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836"},
+    "diffusion": {
+      "20261129": {"path": "expresult/M1.7/sub-09/diffusion/checkpoints/diffusion_seed20261129_best.pt", "sha256": "1324f5352b4d469f1188f66718c3692b4bfbc222ad422ae46b30ae1aa61dc4fc"},
+      "20261130": {"path": "expresult/M1.7/sub-09/diffusion/checkpoints/diffusion_seed20261130_best.pt", "sha256": "776a2365701cd256b17253499b4c780a5dbd686cfab53dc41ed91ccc928287c8"},
+      "20261201": {"path": "expresult/M1.7/sub-09/diffusion/checkpoints/diffusion_seed20261201_best.pt", "sha256": "2a6341df35e293180f5eba214489c30527175080a4ee4fba61a8ebca82ab4eb4"}
+    }
+  },
+  "sampler": {"algorithm": "DDIM", "steps": 20, "schedule_steps": 1000, "schedule": "linear_beta_0.0001_to_0.02", "clip_x0": 3.0, "draws_per_stimulus": 80, "batch_stimuli": 8, "noise_seed": 20261129},
+  "metrics": {
+    "primary": ["MSE", "Pearson", "Cosine", "SL"],
+    "MSE_Pearson_Cosine": "flatten 63x250 per image, compare generated 80-draw mean with real 80-trial mean, then arithmetic mean across 200 images",
+    "SL": "local sparse direct synchronization likelihood, 20 fixed evenly spaced test stimuli, delay=2, embedding=3, theiler=5, window=40, p_ref=0.1, anchor_stride=4; not Xu-exact",
+    "seed_aggregation": "arithmetic mean and sample standard deviation (ddof=1) across all three predetermined training seeds",
+    "diagnostics_only": ["Train-mean", "deterministic Mapper", "Gaussian residual", "wrong image"]
+  },
+  "limitations": ["Test previously viewed in this project", "upstream MVNN whitening was not fit with an isolated Train-only protocol", "Xu and ViBE preprocessing, trial aggregation and SL definitions not fully harmonized"]
+}

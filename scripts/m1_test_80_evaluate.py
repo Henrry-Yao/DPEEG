@@ -56,6 +56,7 @@ def score_mean(pred,truth,ids,train_mean):
 
 def main():
     ap=argparse.ArgumentParser()
+    ap.add_argument('--subject',choices=('sub-08','sub-09'),default='sub-08')
     ap.add_argument('--diffusion-checkpoint',type=Path,required=True)
     ap.add_argument('--mapper-checkpoint',type=Path,required=True)
     ap.add_argument('--vae-checkpoint',type=Path,required=True)
@@ -65,9 +66,36 @@ def main():
     ap.add_argument('--sample-steps',type=int,default=20)
     ap.add_argument('--batch',type=int,default=8)
     ap.add_argument('--noise-seed',type=int,default=20261129)
+    ap.add_argument('--protocol',type=Path,
+                    help='frozen subject protocol; required for sub-09 Test evaluation')
     args=ap.parse_args()
     if args.draws!=80 or not 2<=args.sample_steps<=1000:
         raise ValueError('invalid predeclared evaluation size')
+    protocol_sha=None
+    if args.subject=='sub-09':
+        if args.protocol is None:
+            raise ValueError('sub-09 official Test requires a frozen protocol file')
+        protocol=json.loads(args.protocol.read_text())
+        if protocol['subject']!=args.subject or protocol['model_selection_on_test']:
+            raise ValueError('subject protocol mismatch')
+        sampler=protocol['sampler']
+        if (sampler['draws_per_stimulus'],sampler['steps'],sampler['batch_stimuli'],
+                sampler['noise_seed'],sampler['clip_x0'])!=(args.draws,args.sample_steps,
+                args.batch,args.noise_seed,3.0):
+            raise ValueError('sampling settings differ from frozen protocol')
+        weights=protocol['weights']
+        for name,path in (('vae',args.vae_checkpoint),('mapper',args.mapper_checkpoint),
+                          ('vit',args.vit_checkpoint)):
+            if path.resolve()!=(ROOT/weights[name]['path']).resolve() or checksum(path)!=weights[name]['sha256']:
+                raise ValueError(name+' weight differs from frozen protocol')
+        model_seed=next((seed for seed,record in weights['diffusion'].items()
+                         if args.diffusion_checkpoint.resolve()==(ROOT/record['path']).resolve()),None)
+        if model_seed is None or checksum(args.diffusion_checkpoint)!=weights['diffusion'][model_seed]['sha256']:
+            raise ValueError('diffusion weight differs from frozen protocol')
+        test_file=(ROOT/protocol['test']['path']).resolve()
+        if test_file!=ROOT.parent/'data/things-eeg/Preprocessed_data_250Hz_whiten/sub-09/test.pt' or checksum(test_file)!=protocol['test']['sha256']:
+            raise ValueError('Test data differs from frozen protocol')
+        protocol_sha=checksum(args.protocol)
     out=args.output.resolve()
     if out.exists():raise FileExistsError(out)
     (out/'logs').mkdir(parents=True)
@@ -76,13 +104,15 @@ def main():
     device=torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     ck=torch.load(args.diffusion_checkpoint,map_location='cpu',weights_only=False)
     map_ck=torch.load(args.mapper_checkpoint,map_location='cpu',weights_only=False)
+    if ck.get('subject',args.subject)!=args.subject or map_ck.get('subject',args.subject)!=args.subject:
+        raise ValueError('checkpoint belongs to a different subject')
     if ck['mapper_sha256']!=checksum(args.mapper_checkpoint) or ck['vae_sha256']!=checksum(args.vae_checkpoint):
         raise ValueError('diffusion weights incompatible with mapper or VAE')
     if ck['vit_sha256']!=checksum(args.vit_checkpoint) or map_ck['vit_sha256']!=ck['vit_sha256']:
         raise ValueError('visual checkpoint mismatch')
     if ck['split_sha256']!=EXPECTED_SPLIT_SHA or ck['representation']!=LABEL:
         raise ValueError('data protocol mismatch')
-    data=ROOT.parent/'data/things-eeg/Preprocessed_data_250Hz_whiten/sub-08/train.pt'
+    data=ROOT.parent/'data/things-eeg/Preprocessed_data_250Hz_whiten'/args.subject/'train.pt'
     manifest=ROOT/'expresult/E04/split_manifest.csv'
     train=DPEEGProcessedDataset(data,manifest,'Train')
     test_data=torch.load(data.with_name('test.pt'),map_location='cpu',weights_only=False)
@@ -107,7 +137,9 @@ def main():
     schedule=DiffusionSchedule(**ck['schedule_config']).to(device)
     mapper=ImageToEEGMeanLatent(**map_ck['model_config']).to(device).eval()
     mapper.load_state_dict(map_ck['state_dict'])
-    vae,_=load_m1_vae(args.vae_checkpoint,train.channel_names,device)
+    vae,vae_meta=load_m1_vae(args.vae_checkpoint,train.channel_names,device)
+    if vae_meta.get('subject',args.subject)!=args.subject:
+        raise ValueError('VAE checkpoint belongs to a different subject')
     mean=ck['residual_mean'].to(device).float()
     std=ck['residual_std'].to(device).float()
     if mean.shape!=(1,4,16,63) or std.shape!=mean.shape or (std<=0).any():
@@ -219,6 +251,7 @@ def main():
         for row in rows:writer.writerow({key:row.get(key) for key in fields})
     example=out/'example_first_stimulus.npz'
     np.savez_compressed(example,truth_mean=truth_mean[0].numpy(),
+        subject=args.subject,
         first_generated=first_waveform,
         generated_mean=all_predictions['diffusion_correct'][args.draws][0].numpy(),
         wrong_mean=all_predictions['diffusion_wrong'][args.draws][0].numpy(),
@@ -231,6 +264,8 @@ def main():
         train.channel_names,train.times,out/'figures/first_stimulus_63ch.png',
         title=f'Official test.pt: real 80-trial mean, one draw, {args.draws}-draw mean (whitened)')
     summary={'status':'exploratory_previously_viewed_official_test_80_draw_evaluation',
+             'subject':args.subject,
+             'protocol_sha256':protocol_sha,
              'model_seed':ck['seed'],'model_epoch':ck['epoch'],
              'stimuli':len(ids),'draws':args.draws,'sample_steps':args.sample_steps,
              'same_initial_noise_correct_wrong':True,
@@ -250,10 +285,17 @@ def main():
              'cuda_peak_allocated_bytes':torch.cuda.max_memory_allocated() if device.type=='cuda' else None,
              'seconds':time.perf_counter()-started}
     (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
-    (out/'config.json').write_text(json.dumps({'diffusion_checkpoint':str(args.diffusion_checkpoint.resolve()),
+    (out/'config.json').write_text(json.dumps({'subject':args.subject,
+        'protocol_path':str(args.protocol.resolve()) if args.protocol else None,
+        'protocol_sha256':protocol_sha,
+        'diffusion_checkpoint':str(args.diffusion_checkpoint.resolve()),
+        'diffusion_sha256':checksum(args.diffusion_checkpoint),
         'mapper_checkpoint':str(args.mapper_checkpoint.resolve()),
+        'mapper_sha256':checksum(args.mapper_checkpoint),
         'vae_checkpoint':str(args.vae_checkpoint.resolve()),
+        'vae_sha256':checksum(args.vae_checkpoint),
         'vit_checkpoint':str(args.vit_checkpoint.resolve()),
+        'vit_sha256':checksum(args.vit_checkpoint),
         'split':'official test.pt (previously viewed); E04 Train used only for Train-mean',
         'split_sha256':EXPECTED_SPLIT_SHA,
         'selection':'all 200 official test stimuli in stored order',
