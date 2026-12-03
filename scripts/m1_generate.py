@@ -60,7 +60,7 @@ def main():
     ap.add_argument("--mode", choices=("deterministic", "stochastic"), default="deterministic")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--sample-steps", type=int, default=50)
-    ap.add_argument("--subject", choices=("sub-08", "sub-09"), default="sub-08")
+    ap.add_argument("--subject", choices=tuple(f"sub-{i:02d}" for i in range(1, 11)), default="sub-08")
     ap.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
     if args.output.exists():

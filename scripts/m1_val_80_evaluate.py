@@ -56,7 +56,7 @@ def score_mean(pred,truth,ids,train_mean):
 
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument('--subject',choices=('sub-08','sub-09'),default='sub-08')
+    ap.add_argument('--subject',choices=tuple(f'sub-{i:02d}' for i in range(1,11)),default='sub-08')
     ap.add_argument('--diffusion-checkpoint',type=Path,required=True)
     ap.add_argument('--mapper-checkpoint',type=Path,required=True)
     ap.add_argument('--vae-checkpoint',type=Path,required=True)

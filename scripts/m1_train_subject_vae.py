@@ -61,7 +61,7 @@ def validation_mse(model, loader, device):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--subject", choices=("sub-08", "sub-09"), required=True)
+    parser.add_argument("--subject", choices=tuple(f"sub-{i:02d}" for i in range(1, 11)), required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--max-total-epochs", type=int, default=100)
     parser.add_argument("--seed", type=int, default=20261127)

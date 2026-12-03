@@ -35,14 +35,15 @@ def main():
     protocol = json.loads(args.protocol.read_text())
     protocol_sha = sha256(args.protocol)
     expected_seeds = set(map(int, protocol['weights']['diffusion']))
-    if protocol['subject'] != 'sub-09' or len(expected_seeds) != 3:
-        raise ValueError('expected frozen sub-09 three-seed protocol')
+    subject = protocol['subject']
+    if subject not in tuple(f'sub-{i:02d}' for i in range(1, 11)) or len(expected_seeds) != 3:
+        raise ValueError('expected frozen subject three-seed protocol')
     summaries = []
     for run in args.seed_runs:
         summary = json.loads((run / 'summary.json').read_text())
         config = json.loads((run / 'config.json').read_text())
         seed = int(summary['model_seed'])
-        if (summary['subject'] != 'sub-09' or config['subject'] != 'sub-09'
+        if (summary['subject'] != subject or config['subject'] != subject
                 or summary['protocol_sha256'] != protocol_sha
                 or config['protocol_sha256'] != protocol_sha
                 or summary['stimuli'] != 200 or summary['draws'] != 80
@@ -84,8 +85,8 @@ def main():
         writer = csv.DictWriter(handle, fieldnames=list(detail[0]))
         writer.writeheader()
         writer.writerows(sorted(detail, key=lambda row: (row['group'], row['seed'])))
-    result = {'status': 'complete_exploratory_sub09_official_test_80_draw',
-              'subject': 'sub-09', 'model_seeds': sorted(seeds),
+    result = {'status': 'complete_exploratory_subject_official_test_80_draw',
+              'subject': subject, 'model_seeds': sorted(seeds),
               'stimuli': 200, 'real_repeats': 80, 'generated_draws': 80,
               'protocol_sha256': protocol_sha, 'aggregate': aggregate,
               'wrong_minus_correct_MSE_by_seed': {

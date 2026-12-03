@@ -30,7 +30,7 @@ def sha256(path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--subject", choices=("sub-08", "sub-09"), default="sub-08")
+    parser.add_argument("--subject", choices=tuple(f"sub-{i:02d}" for i in range(1, 11)), default="sub-08")
     parser.add_argument("--mapper-checkpoint", type=Path, required=True)
     parser.add_argument("--vae-checkpoint", type=Path, required=True)
     parser.add_argument("--cache-manifest", type=Path, required=True)

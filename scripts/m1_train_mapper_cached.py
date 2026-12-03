@@ -74,7 +74,7 @@ def validate(mapper, loader, device):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--subject", choices=("sub-08", "sub-09"), default="sub-08")
+    ap.add_argument("--subject", choices=tuple(f"sub-{i:02d}" for i in range(1, 11)), default="sub-08")
     ap.add_argument("--vae-checkpoint", type=Path, required=True)
     ap.add_argument("--cache-manifest", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)

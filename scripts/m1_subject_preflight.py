@@ -14,7 +14,7 @@ from eeg_pipeline.dpeeg import DPEEGProcessedDataset, EXPECTED_SPLIT_SHA, LABEL
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--subject", choices=("sub-08", "sub-09"), required=True)
+    parser.add_argument("--subject", choices=tuple(f"sub-{i:02d}" for i in range(1, 11)), required=True)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     manifest = json.loads((ROOT / "configs/eeg/dpeeg_v4_m1_candidate.json").read_text())

@@ -56,7 +56,7 @@ def score_mean(pred,truth,ids,train_mean):
 
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument('--subject',choices=('sub-08','sub-09'),default='sub-08')
+    ap.add_argument('--subject',choices=tuple(f'sub-{i:02d}' for i in range(1,11)),default='sub-08')
     ap.add_argument('--diffusion-checkpoint',type=Path,required=True)
     ap.add_argument('--mapper-checkpoint',type=Path,required=True)
     ap.add_argument('--vae-checkpoint',type=Path,required=True)
@@ -67,14 +67,14 @@ def main():
     ap.add_argument('--batch',type=int,default=8)
     ap.add_argument('--noise-seed',type=int,default=20261129)
     ap.add_argument('--protocol',type=Path,
-                    help='frozen subject protocol; required for sub-09 Test evaluation')
+                    help='frozen subject protocol; required for non-reference Test evaluation')
     args=ap.parse_args()
     if args.draws!=80 or not 2<=args.sample_steps<=1000:
         raise ValueError('invalid predeclared evaluation size')
     protocol_sha=None
-    if args.subject=='sub-09':
+    if args.subject!='sub-08':
         if args.protocol is None:
-            raise ValueError('sub-09 official Test requires a frozen protocol file')
+            raise ValueError('subject official Test requires a frozen protocol file')
         protocol=json.loads(args.protocol.read_text())
         if protocol['subject']!=args.subject or protocol['model_selection_on_test']:
             raise ValueError('subject protocol mismatch')
@@ -93,7 +93,8 @@ def main():
         if model_seed is None or checksum(args.diffusion_checkpoint)!=weights['diffusion'][model_seed]['sha256']:
             raise ValueError('diffusion weight differs from frozen protocol')
         test_file=(ROOT/protocol['test']['path']).resolve()
-        if test_file!=ROOT.parent/'data/things-eeg/Preprocessed_data_250Hz_whiten/sub-09/test.pt' or checksum(test_file)!=protocol['test']['sha256']:
+        expected_test=ROOT.parent/'data/things-eeg/Preprocessed_data_250Hz_whiten'/args.subject/'test.pt'
+        if test_file!=expected_test or checksum(test_file)!=protocol['test']['sha256']:
             raise ValueError('Test data differs from frozen protocol')
         protocol_sha=checksum(args.protocol)
     out=args.output.resolve()

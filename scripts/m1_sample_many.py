@@ -30,8 +30,8 @@ def main():
     ap.add_argument('--subject',default='sub-08')
     ap.add_argument('--output',type=Path,required=True)
     args=ap.parse_args()
-    if not 1<=args.draws<=80 or len(args.image)>8 or args.subject not in ('sub-08','sub-09'):
-        raise ValueError('supports 1–80 draws of up to eight sub-08/sub-09 images')
+    if not 1<=args.draws<=80 or len(args.image)>8 or args.subject not in tuple(f'sub-{i:02d}' for i in range(1,11)):
+        raise ValueError('supports 1–80 draws of up to eight subject images')
     if args.draws>1 and args.diffusion_checkpoint is None:
         raise ValueError('multiple independent draws require trained diffusion')
     if args.output.exists():raise FileExistsError(args.output)

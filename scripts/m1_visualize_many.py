@@ -20,7 +20,7 @@ def main():
     args=ap.parse_args()
     with np.load(args.prediction,allow_pickle=False) as data:
         subject=str(data['subject'])
-        if str(data['unit'])!='whitened_unitless' or subject not in ('sub-08','sub-09'):
+        if str(data['unit'])!='whitened_unitless' or subject not in tuple(f'sub-{i:02d}' for i in range(1,11)):
             raise ValueError('prediction representation mismatch')
         paths=list(map(str,data['image_paths']))
         if len(paths)!=1:
