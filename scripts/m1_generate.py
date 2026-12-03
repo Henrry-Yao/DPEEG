@@ -60,17 +60,24 @@ def main():
     ap.add_argument("--mode", choices=("deterministic", "stochastic"), default="deterministic")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--sample-steps", type=int, default=50)
-    ap.add_argument("--subject", default="sub-08")
+    ap.add_argument("--subject", choices=("sub-08", "sub-09"), default="sub-08")
     ap.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
-    if args.subject != "sub-08":
-        raise ValueError("only sub-08 is supported and trained in this stage")
     if args.output.exists():
         raise FileExistsError("refusing to overwrite a prior generation artifact")
     if args.mode == "stochastic" and args.diffusion_checkpoint is None:
         raise ValueError("stochastic generation requires a trained diffusion checkpoint")
     device = "cuda" if torch.cuda.is_available() else "cpu"
     vae_meta = torch.load(args.vae_checkpoint, map_location="cpu", weights_only=False)
+    if vae_meta.get("subject", args.subject) != args.subject:
+        raise ValueError("VAE checkpoint belongs to a different subject")
+    mapper_meta = torch.load(args.mapper_checkpoint, map_location="cpu", weights_only=False)
+    if mapper_meta.get("subject", args.subject) != args.subject:
+        raise ValueError("Mapper checkpoint belongs to a different subject")
+    if args.diffusion_checkpoint is not None:
+        diffusion_meta = torch.load(args.diffusion_checkpoint, map_location="cpu", weights_only=False)
+        if diffusion_meta.get("subject", args.subject) != args.subject:
+            raise ValueError("diffusion checkpoint belongs to a different subject")
     vae, _ = load_m1_vae(args.vae_checkpoint, vae_meta["channel_names"], device)
     visual = FrozenViTL14Tokens(args.vit_checkpoint, device)
     mapper = load_mapper(args.mapper_checkpoint, args.vae_checkpoint,

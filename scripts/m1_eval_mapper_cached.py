@@ -30,6 +30,7 @@ def sha256(path):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--subject", choices=("sub-08", "sub-09"), default="sub-08")
     parser.add_argument("--mapper-checkpoint", type=Path, required=True)
     parser.add_argument("--vae-checkpoint", type=Path, required=True)
     parser.add_argument("--cache-manifest", type=Path, required=True)
@@ -48,7 +49,7 @@ def main():
     manifest = json.loads(args.cache_manifest.read_text())
     if manifest["split_sha256"] != EXPECTED_SPLIT_SHA or manifest["holdout_included"]:
         raise ValueError("cache split mismatch or Holdout included")
-    data = ROOT.parent / "data/things-eeg/Preprocessed_data_250Hz_whiten/sub-08/train.pt"
+    data = ROOT.parent / "data/things-eeg/Preprocessed_data_250Hz_whiten" / args.subject / "train.pt"
     split = ROOT / "expresult/E04/split_manifest.csv"
     train = DPEEGProcessedDataset(data, split, "Train")
     val = DPEEGProcessedDataset(data, split, "Val", loaded_data=train.loaded_data)
@@ -57,6 +58,8 @@ def main():
     if manifest["shape"] != [14059, 257, 768]:
         raise ValueError("unexpected token shape")
     checkpoint = torch.load(args.mapper_checkpoint, map_location="cpu", weights_only=False)
+    if checkpoint.get("subject", args.subject) != args.subject:
+        raise ValueError("Mapper checkpoint belongs to a different subject")
     if checkpoint["vae_sha256"] != sha256(args.vae_checkpoint):
         raise ValueError("mapper and VAE checkpoints differ")
     if checkpoint["vit_sha256"] != manifest["vit_sha256"]:
@@ -66,7 +69,9 @@ def main():
     mapper = ImageToEEGMeanLatent(**checkpoint["model_config"]).to(device)
     mapper.load_state_dict(checkpoint["state_dict"])
     mapper.eval()
-    vae, _ = load_m1_vae(args.vae_checkpoint, train.channel_names, device)
+    vae, vae_meta = load_m1_vae(args.vae_checkpoint, train.channel_names, device)
+    if vae_meta.get("subject", args.subject) != args.subject:
+        raise ValueError("VAE checkpoint belongs to a different subject")
     token_file = Path(manifest["token_file"])
     if token_file.stat().st_size != 14059 * 257 * 768 * 2:
         raise ValueError("truncated token file")
@@ -113,6 +118,7 @@ def main():
                                  **{key: metrics.get(key) for key in fields
                                     if key not in ("group", "view")}})
     summary = {"status": "exploratory_val_image_condition_evaluation",
+               "subject": args.subject,
                "scores": scores, "wrong_minus_correct_MSE": float(advantage.mean()),
                "wrong_minus_correct_MSE_CI95": interval,
                "mapper_best_epoch": checkpoint["epoch"],
@@ -121,6 +127,7 @@ def main():
                "seconds": time.perf_counter() - started}
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     (out / "config.json").write_text(json.dumps({
+        "subject": args.subject,
         "mapper_checkpoint": str(args.mapper_checkpoint.resolve()),
         "mapper_sha256": sha256(args.mapper_checkpoint),
         "vae_checkpoint": str(args.vae_checkpoint.resolve()),

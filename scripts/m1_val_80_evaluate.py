@@ -56,6 +56,7 @@ def score_mean(pred,truth,ids,train_mean):
 
 def main():
     ap=argparse.ArgumentParser()
+    ap.add_argument('--subject',choices=('sub-08','sub-09'),default='sub-08')
     ap.add_argument('--diffusion-checkpoint',type=Path,required=True)
     ap.add_argument('--mapper-checkpoint',type=Path,required=True)
     ap.add_argument('--vae-checkpoint',type=Path,required=True)
@@ -77,13 +78,15 @@ def main():
     device=torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     ck=torch.load(args.diffusion_checkpoint,map_location='cpu',weights_only=False)
     map_ck=torch.load(args.mapper_checkpoint,map_location='cpu',weights_only=False)
+    if ck.get('subject',args.subject)!=args.subject or map_ck.get('subject',args.subject)!=args.subject:
+        raise ValueError('checkpoint belongs to a different subject')
     if ck['mapper_sha256']!=checksum(args.mapper_checkpoint) or ck['vae_sha256']!=checksum(args.vae_checkpoint):
         raise ValueError('diffusion weights incompatible with mapper or VAE')
     if ck['vit_sha256']!=checksum(args.vit_checkpoint) or map_ck['vit_sha256']!=ck['vit_sha256']:
         raise ValueError('visual checkpoint mismatch')
     if ck['split_sha256']!=EXPECTED_SPLIT_SHA or ck['representation']!=LABEL:
         raise ValueError('data protocol mismatch')
-    data=ROOT.parent/'data/things-eeg/Preprocessed_data_250Hz_whiten/sub-08/train.pt'
+    data=ROOT.parent/'data/things-eeg/Preprocessed_data_250Hz_whiten'/args.subject/'train.pt'
     manifest=ROOT/'expresult/E04/split_manifest.csv'
     train=DPEEGProcessedDataset(data,manifest,'Train')
     val=DPEEGProcessedDataset(data,manifest,'Val',loaded_data=train.loaded_data)
@@ -98,7 +101,9 @@ def main():
     schedule=DiffusionSchedule(**ck['schedule_config']).to(device)
     mapper=ImageToEEGMeanLatent(**map_ck['model_config']).to(device).eval()
     mapper.load_state_dict(map_ck['state_dict'])
-    vae,_=load_m1_vae(args.vae_checkpoint,train.channel_names,device)
+    vae,vae_meta=load_m1_vae(args.vae_checkpoint,train.channel_names,device)
+    if vae_meta.get('subject',args.subject)!=args.subject:
+        raise ValueError('VAE checkpoint belongs to a different subject')
     mean=ck['residual_mean'].to(device).float()
     std=ck['residual_std'].to(device).float()
     if mean.shape!=(1,4,16,63) or std.shape!=mean.shape or (std<=0).any():
@@ -210,6 +215,7 @@ def main():
         for row in rows:writer.writerow({key:row.get(key) for key in fields})
     example=out/'example_first_stimulus.npz'
     np.savez_compressed(example,truth_mean=truth_mean[0].numpy(),
+        subject=args.subject,
         first_generated=first_waveform,
         generated_mean=all_predictions['diffusion_correct'][args.draws][0].numpy(),
         wrong_mean=all_predictions['diffusion_wrong'][args.draws][0].numpy(),
@@ -222,6 +228,7 @@ def main():
         train.channel_names,val.times,out/'figures/first_stimulus_63ch.png',
         title=f'E04 Val: real four-trial mean, one draw, {args.draws}-draw mean (whitened)')
     summary={'status':'exploratory_Val_80_draw_condition_evaluation',
+             'subject':args.subject,
              'model_seed':ck['seed'],'model_epoch':ck['epoch'],
              'stimuli':len(ids),'draws':args.draws,'sample_steps':args.sample_steps,
              'same_initial_noise_correct_wrong':True,
@@ -240,7 +247,8 @@ def main():
              'cuda_peak_allocated_bytes':torch.cuda.max_memory_allocated() if device.type=='cuda' else None,
              'seconds':time.perf_counter()-started}
     (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
-    (out/'config.json').write_text(json.dumps({'diffusion_checkpoint':str(args.diffusion_checkpoint.resolve()),
+    (out/'config.json').write_text(json.dumps({'subject':args.subject,
+        'diffusion_checkpoint':str(args.diffusion_checkpoint.resolve()),
         'mapper_checkpoint':str(args.mapper_checkpoint.resolve()),
         'vae_checkpoint':str(args.vae_checkpoint.resolve()),
         'vit_checkpoint':str(args.vit_checkpoint.resolve()),

@@ -30,14 +30,23 @@ def main():
     ap.add_argument('--subject',default='sub-08')
     ap.add_argument('--output',type=Path,required=True)
     args=ap.parse_args()
-    if not 1<=args.draws<=80 or len(args.image)>8 or args.subject!='sub-08':
-        raise ValueError('supports 1–80 draws of up to eight sub-08 images')
+    if not 1<=args.draws<=80 or len(args.image)>8 or args.subject not in ('sub-08','sub-09'):
+        raise ValueError('supports 1–80 draws of up to eight sub-08/sub-09 images')
     if args.draws>1 and args.diffusion_checkpoint is None:
         raise ValueError('multiple independent draws require trained diffusion')
     if args.output.exists():raise FileExistsError(args.output)
     start=time.perf_counter()
     device='cuda' if torch.cuda.is_available() else 'cpu'
     vae_meta=torch.load(args.vae_checkpoint,map_location='cpu',weights_only=False)
+    if vae_meta.get('subject',args.subject)!=args.subject:
+        raise ValueError('VAE checkpoint belongs to a different subject')
+    mapper_meta=torch.load(args.mapper_checkpoint,map_location='cpu',weights_only=False)
+    if mapper_meta.get('subject',args.subject)!=args.subject:
+        raise ValueError('Mapper checkpoint belongs to a different subject')
+    if args.diffusion_checkpoint is not None:
+        diffusion_meta=torch.load(args.diffusion_checkpoint,map_location='cpu',weights_only=False)
+        if diffusion_meta.get('subject',args.subject)!=args.subject:
+            raise ValueError('diffusion checkpoint belongs to a different subject')
     vae,_=load_m1_vae(args.vae_checkpoint,vae_meta['channel_names'],device)
     visual=FrozenViTL14Tokens(args.vit_checkpoint,device)
     mapper=load_mapper(args.mapper_checkpoint,args.vae_checkpoint,args.vit_checkpoint,device)

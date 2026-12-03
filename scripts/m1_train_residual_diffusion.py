@@ -136,6 +136,7 @@ def run_seed(seed,train,val,mean,std,config,out,device):
         if validation<best-config['min_delta']:
             best=validation;best_epoch=epoch;bad=0
             ck={'state_dict':{k:v.cpu() for k,v in model.state_dict().items()},
+                'subject':config['subject'],
                 'model_config':config['model'],'schedule_config':config['schedule'],
                 'residual_mean':mean.cpu(),'residual_std':std.cpu(),
                 'mapper_sha256':config['mapper_sha256'],
@@ -155,6 +156,7 @@ def run_seed(seed,train,val,mean,std,config,out,device):
 
 def main():
     ap=argparse.ArgumentParser()
+    ap.add_argument('--subject',choices=('sub-08','sub-09'),default='sub-08')
     ap.add_argument('--output',type=Path,required=True)
     ap.add_argument('--vae-checkpoint',type=Path,required=True)
     ap.add_argument('--mapper-checkpoint',type=Path,required=True)
@@ -174,15 +176,19 @@ def main():
     start_time=time.perf_counter()
     device=torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     mapper_ck=torch.load(args.mapper_checkpoint,map_location='cpu',weights_only=False)
+    if mapper_ck.get('subject',args.subject)!=args.subject:
+        raise ValueError('Mapper checkpoint belongs to a different subject')
     if mapper_ck['vae_sha256']!=checksum(args.vae_checkpoint) or mapper_ck['vit_sha256']!=checksum(args.vit_checkpoint):
         raise ValueError('frozen weight provenance mismatch')
     if mapper_ck['split_sha256']!=EXPECTED_SPLIT_SHA or mapper_ck['representation']!=LABEL:
         raise ValueError('mapper data protocol mismatch')
-    data=ROOT.parent/'data/things-eeg/Preprocessed_data_250Hz_whiten/sub-08/train.pt'
+    data=ROOT.parent/'data/things-eeg/Preprocessed_data_250Hz_whiten'/args.subject/'train.pt'
     split=ROOT/'expresult/E04/split_manifest.csv'
     train=DPEEGProcessedDataset(data,split,'Train')
     val=DPEEGProcessedDataset(data,split,'Val',loaded_data=train.loaded_data)
-    vae,_=load_m1_vae(args.vae_checkpoint,train.channel_names,device)
+    vae,vae_meta=load_m1_vae(args.vae_checkpoint,train.channel_names,device)
+    if vae_meta.get('subject',args.subject)!=args.subject:
+        raise ValueError('VAE checkpoint belongs to a different subject')
     mapper=ImageToEEGMeanLatent(**mapper_ck['model_config']).to(device).eval()
     mapper.load_state_dict(mapper_ck['state_dict'])
     visual=FrozenViTL14Tokens(args.vit_checkpoint,device)
@@ -200,7 +206,7 @@ def main():
     std=residual.std((0,1),unbiased=False).clamp_min(.05)[None]
     if not torch.isfinite(mean).all() or not torch.isfinite(std).all():
         raise FloatingPointError('invalid Train-only residual normalization')
-    config={'subject':'sub-08','representation':LABEL,'split_sha256':EXPECTED_SPLIT_SHA,
+    config={'subject':args.subject,'representation':LABEL,'split_sha256':EXPECTED_SPLIT_SHA,
             'vae_checkpoint':str(args.vae_checkpoint.resolve()),
             'mapper_checkpoint':str(args.mapper_checkpoint.resolve()),
             'vit_checkpoint':str(args.vit_checkpoint.resolve()),
@@ -215,7 +221,8 @@ def main():
             'target':'single-trial frozen VAE mu minus frozen image mapper mu',
             'residual_stats':'Train-only per latent element, std floored at 0.05',
             'model_selection':'Val fixed-noise epsilon-prediction MSE',
-            'G2_prerequisite':'failed in earlier ViT mapper Val evaluation; exploratory continuation explicitly requested',
+            'G2_prerequisite':'failed in earlier ViT mapper Val evaluation; exploratory continuation explicitly requested'
+                if args.subject=='sub-08' else 'evaluate subject-specific Mapper image condition before interpreting diffusion results',
             'holdout_accessed':False}
     (out/'config.json').write_text(json.dumps(config,indent=2)+'\n')
     (out/'run_info.json').write_text(json.dumps({'command':' '.join(sys.argv),

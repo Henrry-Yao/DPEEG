@@ -4,6 +4,7 @@ This exists solely to avoid recomputing frozen ViT tokens every mapper epoch.
 No EEG arrays or Holdout images are copied. Remove tokens.f16 after training.
 """
 import csv
+import argparse
 import hashlib
 import json
 import subprocess
@@ -39,7 +40,11 @@ class Images(Dataset):
 
 
 def main():
-    out = ROOT / "expresult/M1.3/run_20261127_vit_cache"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path,
+                        default=ROOT / "expresult/M1.3/run_20261127_vit_cache")
+    args = parser.parse_args()
+    out = args.output.resolve()
     if out.exists():
         raise FileExistsError(out)
     (out / "logs").mkdir(parents=True)

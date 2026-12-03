@@ -19,7 +19,8 @@ def main():
     ap.add_argument('--output',type=Path,required=True)
     args=ap.parse_args()
     with np.load(args.prediction,allow_pickle=False) as data:
-        if str(data['unit'])!='whitened_unitless' or str(data['subject'])!='sub-08':
+        subject=str(data['subject'])
+        if str(data['unit'])!='whitened_unitless' or subject not in ('sub-08','sub-09'):
             raise ValueError('prediction representation mismatch')
         paths=list(map(str,data['image_paths']))
         if len(paths)!=1:
@@ -29,7 +30,7 @@ def main():
         channels=list(map(str,data['channel_names']))
         times=np.asarray(data['times_seconds'],dtype=np.float32)
         draws=int(data['draws'])
-    source=ROOT.parent/'data/things-eeg/Preprocessed_data_250Hz_whiten/sub-08/train.pt'
+    source=ROOT.parent/'data/things-eeg/Preprocessed_data_250Hz_whiten'/subject/'train.pt'
     manifest=ROOT/'expresult/E04/split_manifest.csv'
     ds=DPEEGProcessedDataset(source,manifest,args.split)
     mapping={str(ds.images[i,0]):i for i in ds.image_indices}

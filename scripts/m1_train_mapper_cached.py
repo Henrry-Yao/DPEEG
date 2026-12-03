@@ -74,6 +74,7 @@ def validate(mapper, loader, device):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--subject", choices=("sub-08", "sub-09"), default="sub-08")
     ap.add_argument("--vae-checkpoint", type=Path, required=True)
     ap.add_argument("--cache-manifest", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
@@ -99,13 +100,15 @@ def main():
     cache_file = Path(cache["token_file"])
     if cache_file.stat().st_size != 14059 * 257 * 768 * 2:
         raise ValueError("token file length mismatch")
-    data = ROOT.parent / "data/things-eeg/Preprocessed_data_250Hz_whiten/sub-08/train.pt"
+    data = ROOT.parent / "data/things-eeg/Preprocessed_data_250Hz_whiten" / args.subject / "train.pt"
     split = ROOT / "expresult/E04/split_manifest.csv"
     train = DPEEGProcessedDataset(data, split, "Train")
     val = DPEEGProcessedDataset(data, split, "Val", loaded_data=train.loaded_data)
     if cache["image_indices"] != train.image_indices + val.image_indices:
         raise ValueError("token cache and EEG stimulus order mismatch")
     vae, vae_meta = load_m1_vae(args.vae_checkpoint, train.channel_names, device)
+    if vae_meta.get("subject", args.subject) != args.subject:
+        raise ValueError("VAE checkpoint belongs to a different subject")
     started = time.perf_counter()
     target_train = encode_targets(vae, train, device)
     target_val = encode_targets(vae, val, device)
@@ -122,7 +125,7 @@ def main():
                     "width": 384, "heads": 6}
     mapper = ImageToEEGMeanLatent(**model_config).to(device)
     opt = torch.optim.AdamW(mapper.parameters(), lr=args.lr, weight_decay=1e-5)
-    config = {"subject": "sub-08", "vae_checkpoint": str(args.vae_checkpoint.resolve()),
+    config = {"subject": args.subject, "vae_checkpoint": str(args.vae_checkpoint.resolve()),
               "vae_sha256": checksum(args.vae_checkpoint), "vae_epoch": vae_meta["epoch"],
               "vit_sha256": cache["vit_sha256"], "cache_manifest": str(args.cache_manifest.resolve()),
               "cache_paths_sha256": cache["paths_sha256"], "model": model_config,
@@ -168,6 +171,7 @@ def main():
         if val_loss < best - 1e-5:
             best, best_epoch, wait = val_loss, epoch, 0
             torch.save({"state_dict": mapper.state_dict(), "model_config": model_config,
+                        "subject": args.subject,
                         "vae_sha256": config["vae_sha256"],
                         "vit_sha256": cache["vit_sha256"],
                         "representation": LABEL, "split_sha256": EXPECTED_SPLIT_SHA,

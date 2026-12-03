@@ -25,6 +25,7 @@ from models.m1_spatiotemporal_vae import kl_loss
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--subject", choices=("sub-08", "sub-09"), default="sub-08")
     ap.add_argument("--source", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--max-total-epochs", type=int, default=100)
@@ -43,12 +44,14 @@ def main():
     (out / "figures").mkdir()
     torch.manual_seed(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    data = ROOT.parent / "data/things-eeg/Preprocessed_data_250Hz_whiten/sub-08/train.pt"
+    data = ROOT.parent / "data/things-eeg/Preprocessed_data_250Hz_whiten" / args.subject / "train.pt"
     split = ROOT / "expresult/E04/split_manifest.csv"
     train = DPEEGProcessedDataset(data, split, "Train")
     val = DPEEGProcessedDataset(data, split, "Val", loaded_data=train.loaded_data)
     assert set(train.image_indices).isdisjoint(val.image_indices)
     source = torch.load(args.source, map_location="cpu", weights_only=False)
+    if source.get("subject", args.subject) != args.subject:
+        raise ValueError("source VAE checkpoint belongs to a different subject")
     assert source["representation"] == LABEL
     assert source["split_sha256"] == EXPECTED_SPLIT_SHA
     assert source["channel_names"] == train.channel_names
@@ -63,7 +66,7 @@ def main():
     va_loader = DataLoader(val, batch_size=args.batch, shuffle=False, num_workers=0,
                            pin_memory=device.type == "cuda")
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
-    config = {"source": str(args.source.resolve()), "source_epoch": start_epoch,
+    config = {"subject": args.subject, "source": str(args.source.resolve()), "source_epoch": start_epoch,
               "optimizer_state_resumed": False, "max_total_epochs": args.max_total_epochs,
               "patience": args.patience, "min_delta": args.min_delta, "batch": args.batch,
               "lr": args.lr, "beta": args.beta, "seed": args.seed,
@@ -128,6 +131,7 @@ def main():
         if val_mse < best - args.min_delta:
             best, best_epoch, patience_count = val_mse, epoch, 0
             torch.save({"state_dict": model.state_dict(), "channel_names": train.channel_names,
+                        "subject": args.subject,
                         "variational": True, "epoch": epoch, "val_mse": best,
                         "beta_target": args.beta, "seed": args.seed,
                         "representation": LABEL, "split_sha256": EXPECTED_SPLIT_SHA,
@@ -143,6 +147,7 @@ def main():
         writer.writeheader()
         writer.writerows(history)
     result = {"status": "completed_val_early_stop" if patience_count >= args.patience else "completed_max_epochs",
+              "subject": args.subject,
               "source_epoch": start_epoch, "epochs_run": len(history),
               "best_epoch": best_epoch, "best_val_mse": best,
               "source_val_mse": float(source["val_mse"]),

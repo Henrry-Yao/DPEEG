@@ -59,6 +59,7 @@ def evaluate(model, ds, mean, device, sample):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--subject", choices=("sub-08", "sub-09"), default="sub-08")
     ap.add_argument("--checkpoint", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--seed", type=int, default=20261127)
@@ -67,12 +68,14 @@ def main():
         raise FileExistsError(args.output)
     args.output.mkdir(parents=True)
     torch.manual_seed(args.seed)
-    data = ROOT.parent / "data/things-eeg/Preprocessed_data_250Hz_whiten/sub-08/train.pt"
+    data = ROOT.parent / "data/things-eeg/Preprocessed_data_250Hz_whiten" / args.subject / "train.pt"
     split = ROOT / "expresult/E04/split_manifest.csv"
     train = DPEEGProcessedDataset(data, split, "Train")
     val = DPEEGProcessedDataset(data, split, "Val", loaded_data=train.loaded_data)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model, ck = load_m1_vae(args.checkpoint, train.channel_names, device)
+    if ck.get("subject", args.subject) != args.subject:
+        raise ValueError("VAE checkpoint belongs to a different subject")
     total = torch.zeros(63, 250, dtype=torch.float64)
     for start in range(0, len(train.image_indices), 64):
         ids = train.image_indices[start:start + 64]
@@ -80,7 +83,7 @@ def main():
     mean = (total / (len(train.image_indices) * 4)).float()
     fixed, rows = evaluate(model, val, mean, device, False)
     random, _ = evaluate(model, val, mean, device, True)
-    summary = {"fixed_mu": fixed, "random_latent": random,
+    summary = {"subject": args.subject, "fixed_mu": fixed, "random_latent": random,
                "checkpoint": str(args.checkpoint.resolve()), "epoch": ck["epoch"],
                "holdout_accessed": False, "evidence_level": "exploratory_shared_upstream_whitening"}
     (args.output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
