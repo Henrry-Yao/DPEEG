@@ -1,0 +1,38 @@
+{
+  "status": "exploratory_previously_viewed_official_Test80",
+  "subject": "sub-08",
+  "images": 200,
+  "real_repeats_per_image": 80,
+  "generated_draws": 0,
+  "prediction": "deterministic_M3_B_L4_mean",
+  "test_used_for_training_or_selection": false,
+  "upstream_train_only_MVNN": false,
+  "metrics": {
+    "mse": 0.01819173798430711,
+    "pearson": 0.7289089509844779,
+    "cosine": 0.729594609439373,
+    "r2": 0.5203603658080102,
+    "prediction_rms": 0.15625555716454984,
+    "truth_rms": 0.19554149471223353,
+    "amplitude_ratio": 0.8011918753385544,
+    "channel_pearson": 0.44788673356175424,
+    "psd_log10_mae_2_30": 1.3965687209367752,
+    "spatial_cov_cosine": 0.8628677147626876,
+    "specific_pearson": 0.031277184823993595,
+    "specific_top1": 0.004999999888241291,
+    "candidate_images": 200,
+    "zero_specific_pred_norm": 0,
+    "zero_specific_truth_norm": 0,
+    "specific_top5": 0.05999999865889549,
+    "sl_20": 0.16753804087638854,
+    "wrong_minus_correct_mse": 0.00010719018056988716,
+    "anomalies": {
+      "zero_flat_variance": 0,
+      "zero_flat_norm": 0,
+      "zero_channel_variance": 0,
+      "zero_truth_variance_r2": 0,
+      "amplitude_ratio_outside_0.1_to_10": 0,
+      "zero_baseline_error": 0
+    }
+  }
+}

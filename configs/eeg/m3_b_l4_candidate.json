@@ -1,0 +1,87 @@
+{
+  "name": "DPEEG M3 anchored B-L4 Mapper research archive",
+  "status": "paper_writing_candidate_exploratory",
+  "subject": "sub-08",
+  "representation": "legacy_whitened_exploratory",
+  "split_sha256": "0825f897f64bde8f9a06fdc559b3d2183ca3443e1dcf22cc63408e73c3b71026",
+  "architecture": {
+    "eeg_shape": [63, 250],
+    "latent_shape": [4, 16, 63],
+    "visual_encoder": "frozen OpenCLIP ViT-L/14 final 257 x 768 tokens",
+    "mapper": "ImageToEEGMeanLatent initialized from frozen M1 Mapper",
+    "conditional_mean": "Xbar + D(zbar + g) - D(zbar)",
+    "g": "Mapper(image) - zbar",
+    "g_zero_exact_train_mean": true,
+    "residual_diffusion_retrained_for_this_mapper": false
+  },
+  "training": {
+    "subject": "sub-08",
+    "train_images": 11578,
+    "real_trials_per_train_image": 4,
+    "zbar": "mean of four VAE mu latents per Train image, then mean across Train images",
+    "Xbar": "mean of four EEG trials per Train image, then mean across Train images",
+    "epochs": 5,
+    "selected_epoch": 4,
+    "batch": 64,
+    "optimizer": "AdamW",
+    "learning_rate": 0.00001,
+    "seed": 20261208,
+    "loss": "latent MSE + waveform MSE + 0.1 waveform Pearson loss + 0.1 Train-Xbar-specific Pearson loss",
+    "selection": "minimum waveform MSE on fixed Val256 disjoint from reported Val200"
+  },
+  "vae": {
+    "path": "expresult/M1.2/run_20261127_continue_beta01/checkpoints/V2_best.pt",
+    "sha256": "11e7ec231ea694367b60ec9bef216b92615b4efe70a837c234528663c7206f9f",
+    "included_in_this_git_archive": true
+  },
+  "initial_mapper": {
+    "path": "expresult/M1.3/run_20261127_vit_mapper_cached/checkpoints/mapper_best.pt",
+    "sha256": "7531f6f7341464332a723a18cec837ad9361499d8a89adafc5c26431d6adcf43",
+    "included_in_this_git_archive": false
+  },
+  "visual": {
+    "path": "expresult/M1.3/pretrained/ViT-L-14.pt",
+    "sha256": "b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836",
+    "included_in_this_git_archive": false
+  },
+  "anchors": {
+    "path": "expresult/M3.2/anchor_B_precheck/anchors.pt",
+    "sha256": "1ee89a2102cde31ec85d3b18c8e6a4eb8dd46139cac158823583e4b8efb6b7f2",
+    "included_in_this_git_archive": true
+  },
+  "mapper": {
+    "path": "expresult/M3.2/anchor_B_L4/checkpoints/mapper_best.pt",
+    "sha256": "6579934c6d350483645516eef0f6ff19a787cb0f77e1c3f57fc23c8f0cd5f9b8",
+    "included_in_this_git_archive": true
+  },
+  "val200_exploratory": {
+    "real_target_repeats": 4,
+    "mse": 0.29258037663996217,
+    "pearson": 0.27189446330070494,
+    "cosine": 0.2740554643049836,
+    "specific_pearson": 0.01747622697148472
+  },
+  "official_test80_exploratory": {
+    "test_images": 200,
+    "real_target_repeats": 80,
+    "generated_draws": 0,
+    "output": "deterministic conditional mean",
+    "mse": 0.01819173798430711,
+    "pearson": 0.7289089509844779,
+    "cosine": 0.729594609439373,
+    "specific_pearson": 0.031277184823993595
+  },
+  "channel_names": [
+    "Fp1", "Fp2", "AF7", "AF3", "AFz", "AF4", "AF8", "F7", "F5", "F3", "F1", "F2", "F4", "F6", "F8",
+    "FT9", "FT7", "FC5", "FC3", "FC1", "FCz", "FC2", "FC4", "FC6", "FT8", "FT10", "T7", "C5", "C3", "C1",
+    "Cz", "C2", "C4", "C6", "T8", "TP9", "TP7", "CP5", "CP3", "CP1", "CPz", "CP2", "CP4", "CP6", "TP8",
+    "TP10", "P7", "P5", "P3", "P1", "Pz", "P2", "P4", "P6", "P8", "PO7", "PO3", "POz", "PO4", "PO8", "O1", "Oz", "O2"
+  ],
+  "limitations": [
+    "Official Test was viewed before this archive and results are exploratory",
+    "Upstream MVNN whitening was not Train-only isolated",
+    "M3 B-L4 image advantage over mismatched condition was not established",
+    "Old M1 residual diffusion is incompatible with this retrained Mapper",
+    "The 933 MB ViT checkpoint remains a local external artifact"
+  ]
+}

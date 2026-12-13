@@ -1,0 +1,75 @@
+{
+  "status": "M3_anchored_mapper_Val200_exploratory",
+  "arm": "B_L4",
+  "best_epoch": 4,
+  "epochs_run": 5,
+  "selection_val_wave_mse": 0.29472763206845237,
+  "Val200": {
+    "correct": {
+      "mse": 0.29258037663996217,
+      "pearson": 0.27189446330070494,
+      "cosine": 0.2740554643049836,
+      "r2": 0.0645385280251503,
+      "prediction_rms": 0.1569049582630396,
+      "truth_rms": 0.5587530653178692,
+      "amplitude_ratio": 0.28423814572393896,
+      "channel_pearson": 0.18212369199842215,
+      "psd_log10_mae_2_30": 2.44423943400383,
+      "spatial_cov_cosine": 0.28247970692813396,
+      "specific_pearson": 0.01747622697148472,
+      "specific_top1": 0.014999999664723873,
+      "candidate_images": 200,
+      "zero_specific_pred_norm": 0,
+      "zero_specific_truth_norm": 0,
+      "anomalies": {
+        "zero_flat_variance": 0,
+        "zero_flat_norm": 0,
+        "zero_channel_variance": 0,
+        "zero_truth_variance_r2": 0,
+        "amplitude_ratio_outside_0.1_to_10": 0,
+        "zero_baseline_error": 0
+      }
+    },
+    "wrong": {
+      "mse": 0.29295840077102187,
+      "pearson": 0.2700859026610851,
+      "cosine": 0.2720627934858203,
+      "r2": 0.06313092172145844,
+      "prediction_rms": 0.1569049582630396,
+      "truth_rms": 0.5587530653178692,
+      "amplitude_ratio": 0.28410031341016295,
+      "channel_pearson": 0.18141451358795166,
+      "psd_log10_mae_2_30": 2.4442233741283417,
+      "spatial_cov_cosine": 0.2819209611043334,
+      "specific_pearson": 0.0042423196346499025,
+      "specific_top1": 0.009999999776482582,
+      "candidate_images": 200,
+      "zero_specific_pred_norm": 0,
+      "zero_specific_truth_norm": 0,
+      "anomalies": {
+        "zero_flat_variance": 0,
+        "zero_flat_norm": 0,
+        "zero_channel_variance": 0,
+        "zero_truth_variance_r2": 0,
+        "amplitude_ratio_outside_0.1_to_10": 0,
+        "zero_baseline_error": 0
+      }
+    }
+  },
+  "linearization_20": {
+    "images": 20,
+    "finite_difference_h": 0.01,
+    "g_rms": 0.03603971377015114,
+    "zbar_rms": 0.1461012214422226,
+    "decoded_delta_rms": 0.03134433552622795,
+    "nonlinear_remainder_rms": 0.008497994393110275,
+    "nonlinear_to_delta_rms": 0.2711173892021179
+  },
+  "checkpoint_sha256": "6579934c6d350483645516eef0f6ff19a787cb0f77e1c3f57fc23c8f0cd5f9b8",
+  "test_accessed": false,
+  "limitations": [
+    "M1 initial Mapper checkpoint was selected on full E04 Val including Val200",
+    "Historical upstream MVNN was not Train-only isolated",
+    "Val200 is repeatedly viewed; descriptive intervals are not independent confirmation"
+  ]
+}

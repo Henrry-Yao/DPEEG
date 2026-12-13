@@ -4,12 +4,14 @@
 
 The M1 code version is the selected DPEEG V4.0 paper model. It uses a three-stage pipeline: a spatiotemporal EEG VAE, a frozen ViT-L/14 image-to-latent mapper, and image-conditioned latent residual diffusion. Run it through `python main.py --m1-mode`. See the [frozen M1 model record](docs/DPEEG_V4_M1_candidate.md) and [checkpoint manifest](configs/eeg/dpeeg_v4_m1_candidate.json) for the exact sub-08 setup, test scope, and limitations. The legacy training commands below remain available.
 
+The [M3 B-L4 anchored Mapper archive](docs/M3_B_L4_archive.md) is a separate sub-08 paper-writing research candidate for deterministic conditional-mean EEG. Its [manifest](configs/eeg/m3_b_l4_candidate.json) fixes the training configuration and hashes. Its paired residual diffusion has not been retrained, so it does not replace the complete M1 generation entry point.
+
 ```bash
 python scripts/m1_verify_candidate.py
 python main.py --m1-mode --help
 ```
 
-The checkpoint files, pretrained visual weights, THINGS-EEG2 data, and generated experiment outputs are local artifacts under `expresult/` or the external data directory; they are not included in this source repository. The manifest records their relative paths and SHA256 hashes so a local copy can be verified. Train-mean is retained as a historical statistical diagnostic and is excluded from the current paper-model comparison. The reported official-test results are exploratory because that test set informed architecture decisions.
+Checkpoint files, pretrained visual weights, THINGS-EEG2 data, and generated experiment outputs are normally local artifacts under `expresult/` or the external data directory. The M3 B-L4 archive explicitly includes its 39 MB Mapper checkpoint, Train anchor, and small frozen VAE checkpoint; the large ViT visual weight and original M1 Mapper remain local. Manifests record relative paths and SHA256 hashes so a local copy can be verified. Train-mean is retained as a historical statistical diagnostic and is excluded from the current paper-model comparison. The reported official-test results are exploratory because that test set informed architecture decisions.
 
 Official implementation of **"DPEEG: Diffusion Prior-Based Generative Visual Neural Encoding"**.
 

@@ -1,0 +1,214 @@
+{
+  "status": "M3_anchored_A_B_Val200_exploratory",
+  "subject": "sub-08",
+  "split": "E04 Val",
+  "stimuli": 200,
+  "real_target_repeats": 4,
+  "test_accessed": false,
+  "bootstrap": "2000 paired stimulus resamples; descriptive on repeatedly viewed Val200",
+  "B_g0_exact_train_mean": true,
+  "precheck": {
+    "A_g0_decoder_anchor": {
+      "mse": 0.29571436300873755,
+      "pearson": 0.2607274851575494,
+      "cosine": 0.25593929417431355,
+      "r2": 0.05493312567472458,
+      "prediction_rms": 0.13633309304714203,
+      "truth_rms": 0.5587530653178692,
+      "amplitude_ratio": 0.24697693511843682,
+      "channel_pearson": 0.17627314310520886,
+      "psd_log10_mae_2_30": 2.8566826927661895,
+      "spatial_cov_cosine": 0.28175624247640374,
+      "anomalies": {
+        "zero_flat_variance": 0,
+        "zero_flat_norm": 0,
+        "zero_channel_variance": 0,
+        "zero_truth_variance_r2": 0,
+        "amplitude_ratio_outside_0.1_to_10": 0,
+        "zero_baseline_error": 0
+      }
+    },
+    "B_g0_train_mean": {
+      "mse": 0.29218612633645535,
+      "pearson": 0.2747362283989787,
+      "cosine": 0.27676354922354224,
+      "r2": 0.06599262267351151,
+      "prediction_rms": 0.15365272760391235,
+      "truth_rms": 0.5587530653178692,
+      "amplitude_ratio": 0.2783526641130447,
+      "channel_pearson": 0.1841016623750329,
+      "psd_log10_mae_2_30": 2.7533679008483887,
+      "spatial_cov_cosine": 0.2826331267133355,
+      "anomalies": {
+        "zero_flat_variance": 0,
+        "zero_flat_norm": 0,
+        "zero_channel_variance": 0,
+        "zero_truth_variance_r2": 0,
+        "amplitude_ratio_outside_0.1_to_10": 0,
+        "zero_baseline_error": 0
+      }
+    }
+  },
+  "arms": {
+    "anchor_A_L3": {
+      "correct": {
+        "mse": 0.2935894738137722,
+        "pearson": 0.266849708519876,
+        "cosine": 0.268015707693994,
+        "r2": 0.06143614858388901,
+        "prediction_rms": 0.14752972535789013,
+        "truth_rms": 0.5587530653178692,
+        "amplitude_ratio": 0.2672590746730566,
+        "channel_pearson": 0.17738079380244018,
+        "psd_log10_mae_2_30": 2.7272893559932707,
+        "spatial_cov_cosine": 0.2814756504073739,
+        "specific_pearson": 0.017582316043553873,
+        "specific_top1": 0.014999999664723873,
+        "candidate_images": 200,
+        "zero_specific_pred_norm": 0,
+        "zero_specific_truth_norm": 0
+      },
+      "wrong_minus_correct_mse": 0.0004335579287726432,
+      "wrong_minus_correct_mse_ci95": [
+        -0.00022222715015232097,
+        0.001051738977548666
+      ],
+      "correct_minus_wrong_pearson": 0.002162773860618472,
+      "correct_minus_wrong_pearson_ci95": [
+        -0.0016515136638190597,
+        0.005571384145878253
+      ],
+      "best_epoch": 4,
+      "linearization_20": {
+        "images": 20,
+        "finite_difference_h": 0.01,
+        "g_rms": 0.04702405631542206,
+        "zbar_rms": 0.1461012214422226,
+        "decoded_delta_rms": 0.04724601283669472,
+        "nonlinear_remainder_rms": 0.008906764909625053,
+        "nonlinear_to_delta_rms": 0.18851886689662933
+      },
+      "g0_minus_arm_mse": -0.0014033475890755653,
+      "g0_minus_arm_mse_ci95": [
+        -0.0019135362148517744,
+        -0.0009280024067265915
+      ]
+    },
+    "anchor_B_L3": {
+      "correct": {
+        "mse": 0.292665703445673,
+        "pearson": 0.27138331800699234,
+        "cosine": 0.27359467919915914,
+        "r2": 0.06423419803380966,
+        "prediction_rms": 0.1577642723917961,
+        "truth_rms": 0.5587530653178692,
+        "amplitude_ratio": 0.2858001906424761,
+        "channel_pearson": 0.18210685074329377,
+        "psd_log10_mae_2_30": 2.44059112906456,
+        "spatial_cov_cosine": 0.28253025859594344,
+        "specific_pearson": 0.017565476479940115,
+        "specific_top1": 0.009999999776482582,
+        "candidate_images": 200,
+        "zero_specific_pred_norm": 0,
+        "zero_specific_truth_norm": 0
+      },
+      "wrong_minus_correct_mse": 0.00042784333345480263,
+      "wrong_minus_correct_mse_ci95": [
+        -0.00021664853411493823,
+        0.0010370249045081436
+      ],
+      "correct_minus_wrong_pearson": 0.002052163705229759,
+      "correct_minus_wrong_pearson_ci95": [
+        -0.001518792289425619,
+        0.005228742735926057
+      ],
+      "best_epoch": 4,
+      "linearization_20": {
+        "images": 20,
+        "finite_difference_h": 0.01,
+        "g_rms": 0.03737355023622513,
+        "zbar_rms": 0.1461012214422226,
+        "decoded_delta_rms": 0.03319529443979263,
+        "nonlinear_remainder_rms": 0.008592906408011913,
+        "nonlinear_to_delta_rms": 0.25885915756225586
+      },
+      "g0_minus_arm_mse": -0.00047957710921764374,
+      "g0_minus_arm_mse_ci95": [
+        -0.0009571927570505067,
+        8.084624852242542e-07
+      ]
+    },
+    "anchor_B_L4": {
+      "correct": {
+        "mse": 0.29258037663996217,
+        "pearson": 0.27189446330070494,
+        "cosine": 0.2740554643049836,
+        "r2": 0.0645385280251503,
+        "prediction_rms": 0.1569049582630396,
+        "truth_rms": 0.5587530653178692,
+        "amplitude_ratio": 0.28423814572393896,
+        "channel_pearson": 0.18212369199842215,
+        "psd_log10_mae_2_30": 2.44423943400383,
+        "spatial_cov_cosine": 0.28247970692813396,
+        "specific_pearson": 0.01747622697148472,
+        "specific_top1": 0.014999999664723873,
+        "candidate_images": 200,
+        "zero_specific_pred_norm": 0,
+        "zero_specific_truth_norm": 0
+      },
+      "wrong_minus_correct_mse": 0.0003780241240747273,
+      "wrong_minus_correct_mse_ci95": [
+        -0.00022907339734956622,
+        0.0009489058022154492
+      ],
+      "correct_minus_wrong_pearson": 0.0018085604533553123,
+      "correct_minus_wrong_pearson_ci95": [
+        -0.0015308138594264165,
+        0.004789291112683713
+      ],
+      "best_epoch": 4,
+      "linearization_20": {
+        "images": 20,
+        "finite_difference_h": 0.01,
+        "g_rms": 0.03603971377015114,
+        "zbar_rms": 0.1461012214422226,
+        "decoded_delta_rms": 0.03134433552622795,
+        "nonlinear_remainder_rms": 0.008497994393110275,
+        "nonlinear_to_delta_rms": 0.2711173892021179
+      },
+      "g0_minus_arm_mse": -0.00039425029535777867,
+      "g0_minus_arm_mse_ci95": [
+        -0.0008410061549511738,
+        5.9440587574499615e-05
+      ]
+    }
+  },
+  "comparisons": {
+    "anchor_B_L3_vs_anchor_A_L3": {
+      "mse_improvement": 0.0009237703634425998,
+      "mse_improvement_ci95": [
+        0.0006675007884041406,
+        0.001171934459125623
+      ]
+    },
+    "anchor_B_L4_vs_anchor_A_L3": {
+      "mse_improvement": 0.0010090972064062953,
+      "mse_improvement_ci95": [
+        0.000759643739729654,
+        0.0012458359648007896
+      ]
+    },
+    "anchor_B_L4_vs_anchor_B_L3": {
+      "mse_improvement": 8.532680658390746e-05,
+      "mse_improvement_ci95": [
+        2.887751047637721e-05,
+        0.00013769556535407897
+      ]
+    }
+  },
+  "limitations": [
+    "Initial M1 Mapper selected on full E04 Val including Val200",
+    "Historical MVNN whitening was not Train-only isolated",
+    "Val200 intervals are exploratory, not independent confirmation"
+  ]
+}

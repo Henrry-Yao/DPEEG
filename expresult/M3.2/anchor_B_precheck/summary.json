@@ -1,0 +1,82 @@
+{
+  "status": "M3_anchored_B_train_only_precheck_Val200",
+  "subject": "sub-08",
+  "train_stimuli": 11578,
+  "real_trials_per_train_stimulus": 4,
+  "val_stimuli": 200,
+  "val_real_repeats": 4,
+  "zbar_definition": "Train stimulus mean of four frozen VAE mu latents, then mean across all Train stimuli",
+  "xbar_definition": "Train stimulus mean of four real EEG trials, then mean across all Train stimuli",
+  "g_zero_exact_equal_train_mean": true,
+  "decoder_anchor_vs_train_mean_mse": 0.003008670872077346,
+  "decoder_anchor_vs_train_mean_rms": 0.05485135316848755,
+  "vae_sha256": "11e7ec231ea694367b60ec9bef216b92615b4efe70a837c234528663c7206f9f",
+  "anchors_sha256": "1ee89a2102cde31ec85d3b18c8e6a4eb8dd46139cac158823583e4b8efb6b7f2",
+  "test_accessed": false,
+  "results": {
+    "A_g0_decoder_anchor": {
+      "mse": 0.29571436300873755,
+      "pearson": 0.2607274851575494,
+      "cosine": 0.25593929417431355,
+      "r2": 0.05493312567472458,
+      "prediction_rms": 0.13633309304714203,
+      "truth_rms": 0.5587530653178692,
+      "amplitude_ratio": 0.24697693511843682,
+      "channel_pearson": 0.17627314310520886,
+      "psd_log10_mae_2_30": 2.8566826927661895,
+      "spatial_cov_cosine": 0.28175624247640374,
+      "anomalies": {
+        "zero_flat_variance": 0,
+        "zero_flat_norm": 0,
+        "zero_channel_variance": 0,
+        "zero_truth_variance_r2": 0,
+        "amplitude_ratio_outside_0.1_to_10": 0,
+        "zero_baseline_error": 0
+      }
+    },
+    "B_g0_train_mean": {
+      "mse": 0.29218612633645535,
+      "pearson": 0.2747362283989787,
+      "cosine": 0.27676354922354224,
+      "r2": 0.06599262267351151,
+      "prediction_rms": 0.15365272760391235,
+      "truth_rms": 0.5587530653178692,
+      "amplitude_ratio": 0.2783526641130447,
+      "channel_pearson": 0.1841016623750329,
+      "psd_log10_mae_2_30": 2.7533679008483887,
+      "spatial_cov_cosine": 0.2826331267133355,
+      "anomalies": {
+        "zero_flat_variance": 0,
+        "zero_flat_norm": 0,
+        "zero_channel_variance": 0,
+        "zero_truth_variance_r2": 0,
+        "amplitude_ratio_outside_0.1_to_10": 0,
+        "zero_baseline_error": 0
+      }
+    },
+    "Train_mean": {
+      "mse": 0.29218612633645535,
+      "pearson": 0.2747362283989787,
+      "cosine": 0.27676354922354224,
+      "r2": 0.06599262267351151,
+      "prediction_rms": 0.15365272760391235,
+      "truth_rms": 0.5587530653178692,
+      "amplitude_ratio": 0.2783526641130447,
+      "channel_pearson": 0.1841016623750329,
+      "psd_log10_mae_2_30": 2.7533679008483887,
+      "spatial_cov_cosine": 0.2826331267133355,
+      "anomalies": {
+        "zero_flat_variance": 0,
+        "zero_flat_norm": 0,
+        "zero_channel_variance": 0,
+        "zero_truth_variance_r2": 0,
+        "amplitude_ratio_outside_0.1_to_10": 0,
+        "zero_baseline_error": 0
+      }
+    }
+  },
+  "limitations": [
+    "Historical upstream MVNN was not Train-only isolated",
+    "Val200 has been viewed in prior M1/M3 exploratory work"
+  ]
+}
